@@ -53,11 +53,11 @@ def parse():
     ap.add_argument("--known-frac", type=float, default=0.5)
     # imagens e patches
     ap.add_argument("--short-side", type=int, default=672,
+                    help="lado menor apos redimensionar (672 -> grade 3x4 de patches 224 em imagens 4:3)")
     ap.add_argument("--group-split", choices=["images", "count"], default="images",
                     help="com --groups: fracoes 60/20/20 sobre imagens (padrao) ou sobre grupos (arvores)")
     ap.add_argument("--exif-transpose", action="store_true",
                     help="aplica a rotacao do EXIF ao montar o cache (fotos de celular, base de cascas)")
-                    help="lado menor apos redimensionar (672 -> grade 3x4 de patches 224 em imagens 4:3)")
     ap.add_argument("--max-patches", type=int, default=12, help="0 = todos os patches da grade")
     ap.add_argument("--cache", default=None, help="pasta do cache redimensionado (padrao: <pasta da base>/../cache, compartilhado entre execucoes)")
     # treino FP32
