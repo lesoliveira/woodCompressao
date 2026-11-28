@@ -81,6 +81,10 @@ def parse():
     ap.add_argument("--seeds", nargs="+", type=int, default=list(range(10)))
     ap.add_argument("--configs", nargs="+", default=CONFIGS, choices=CONFIGS)
     ap.add_argument("--short-side", type=int, default=672)
+    ap.add_argument("--group-split", choices=["images", "count"], default="images",
+                    help="com --groups: fracoes 60/20/20 sobre imagens (padrao) ou sobre grupos (arvores)")
+    ap.add_argument("--exif-transpose", action="store_true",
+                    help="aplica a rotacao do EXIF ao montar o cache (fotos de celular, base de cascas)")
     ap.add_argument("--max-patches", type=int, default=12)
     ap.add_argument("--cache", default=None)
     ap.add_argument("--qengine", default="auto")
@@ -276,7 +280,7 @@ def main():
     print(f"[info] torch {torch.__version__} | engine INT8 = {engine} | modelos FP32 em {fp32_dev}")
     classes, samples = F.discover(args.data, args.layout, args.class_digits)
     cache_map = F.build_cache(samples, args.data, args.cache or Path(args.data).resolve().parent / "cache",
-                              args.short_side)
+                              args.short_side, exif_transpose=args.exif_transpose)
     groups = F.load_groups(args.groups, args.data, samples) if args.groups else None
     csv_path = out / "results_ablation.csv"
     done = R.done_keys(csv_path)
@@ -287,7 +291,7 @@ def main():
             le_done = {(r["dataset"], int(r["seed"]), r["backbone"], r["config"]) for r in csv.DictReader(f)}
 
     for seed in args.seeds:
-        split = F.make_split(classes, samples, seed, 0.5, groups=groups)
+        split = F.make_split(classes, samples, seed, 0.5, groups=groups, group_split=args.group_split)
         sp = out / "splits" / f"{args.dataset_name}_seed{seed}.json"
         if sp.exists():
             import json

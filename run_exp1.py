@@ -53,6 +53,10 @@ def parse():
     ap.add_argument("--known-frac", type=float, default=0.5)
     # imagens e patches
     ap.add_argument("--short-side", type=int, default=672,
+    ap.add_argument("--group-split", choices=["images", "count"], default="images",
+                    help="com --groups: fracoes 60/20/20 sobre imagens (padrao) ou sobre grupos (arvores)")
+    ap.add_argument("--exif-transpose", action="store_true",
+                    help="aplica a rotacao do EXIF ao montar o cache (fotos de celular, base de cascas)")
                     help="lado menor apos redimensionar (672 -> grade 3x4 de patches 224 em imagens 4:3)")
     ap.add_argument("--max-patches", type=int, default=12, help="0 = todos os patches da grade")
     ap.add_argument("--cache", default=None, help="pasta do cache redimensionado (padrao: <pasta da base>/../cache, compartilhado entre execucoes)")
@@ -148,11 +152,11 @@ def main():
 
     classes, samples = F.discover(args.data, args.layout, args.class_digits)
     print(f"[info] {dname}: {len(classes)} especies, {len(samples)} imagens")
-    cache_map = F.build_cache(samples, args.data, args.cache or Path(args.data).resolve().parent / "cache", args.short_side)
+    cache_map = F.build_cache(samples, args.data, args.cache or Path(args.data).resolve().parent / "cache", args.short_side, exif_transpose=args.exif_transpose)
     groups = F.load_groups(args.groups, args.data, samples) if args.groups else None
 
     for seed in args.seeds:
-        split = F.make_split(classes, samples, seed, args.known_frac, groups=groups)
+        split = F.make_split(classes, samples, seed, args.known_frac, groups=groups, group_split=args.group_split)
         F.save_json(split, out / "splits" / f"{dname}_seed{seed}.json")
         nk, nu = len(split["known_classes"]), len(split["unknown_classes"])
         print(f"\n=== semente {seed}: {nk} conhecidas, {nu} desconhecidas | "

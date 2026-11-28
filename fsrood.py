@@ -21,7 +21,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms as T
 
@@ -138,10 +138,13 @@ def load_groups(csv_path, root, samples):
     return out
 
 
-def make_split(classes, samples, seed, known_frac=0.5, fracs=(0.6, 0.2, 0.2), groups=None):
+def make_split(classes, samples, seed, known_frac=0.5, fracs=(0.6, 0.2, 0.2), groups=None,
+               group_split="images"):
     """Divide especies em conhecidas/desconhecidas e as imagens das conhecidas em treino/val/teste.
     Com groups ({caminho: grupo}), a divisao das conhecidas e feita por grupo, nunca separando
-    imagens do mesmo grupo. Sem groups, o resultado e identico ao das versoes anteriores."""
+    imagens do mesmo grupo. Sem groups, o resultado e identico ao das versoes anteriores.
+    group_split="images": as fracoes valem para o numero de imagens (padrao, base micro).
+    group_split="count":  as fracoes valem para o numero de grupos (ex.: 6/2/2 arvores por especie)."""
     rng = random.Random(seed)
     cls_idx = list(range(len(classes)))
     rng.shuffle(cls_idx)
@@ -165,6 +168,13 @@ def make_split(classes, samples, seed, known_frac=0.5, fracs=(0.6, 0.2, 0.2), gr
             rng.shuffle(glist)
             n = len(imgs)
             parts, acc = ([], [], []), 0
+            if group_split == "count":
+                ng = len(glist)
+                n_tr = max(1, round(ng * fracs[0]))
+                n_va = max(1, round(ng * fracs[1])) if ng - n_tr > 1 else 0
+                for i, g in enumerate(glist):
+                    parts[0 if i < n_tr else 1 if i < n_tr + n_va else 2].extend(g)
+                glist = []
             for g in glist:
                 k = 0 if acc < round(n * fracs[0]) else 1 if acc < round(n * (fracs[0] + fracs[1])) else 2
                 parts[k].extend(g)
@@ -194,10 +204,12 @@ def make_split(classes, samples, seed, known_frac=0.5, fracs=(0.6, 0.2, 0.2), gr
     return split
 
 
-def build_cache(samples, root, cache_dir, short_side):
-    """Grava copias redimensionadas (lado menor = short_side). Retorna mapa original -> cache."""
+def build_cache(samples, root, cache_dir, short_side, exif_transpose=False):
+    """Grava copias redimensionadas (lado menor = short_side). Retorna mapa original -> cache.
+    exif_transpose: aplica a rotacao gravada no EXIF (fotos de celular). Usa uma pasta de cache
+    propria, para nao misturar com caches antigos gerados sem rotacao."""
     root = Path(root).resolve()
-    cache_dir = Path(cache_dir) / f"short{short_side}"
+    cache_dir = Path(cache_dir) / (f"short{short_side}" + ("_exif" if exif_transpose else ""))
     mapping = {}
     todo = 0
     for p, _ in samples:
@@ -215,7 +227,7 @@ def build_cache(samples, root, cache_dir, short_side):
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(p) as f:
-            im = f.convert("RGB")
+            im = (ImageOps.exif_transpose(f) if exif_transpose else f).convert("RGB")
         w, h = im.size
         s = short_side / min(w, h)
         im = im.resize((max(PATCH, round(w * s)), max(PATCH, round(h * s))), Image.BICUBIC)
