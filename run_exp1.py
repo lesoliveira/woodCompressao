@@ -16,6 +16,7 @@ Exemplo:
 """
 
 import argparse
+import gc
 import csv
 import time
 from pathlib import Path
@@ -209,6 +210,12 @@ def main():
                 print(f"[{vname(v)}] {name} s{seed}: acc={rows[0]['acc']:.4f} | melhor AUROC={best['auroc']:.4f} "
                       f"({best['detector']}) | {rows[0]['size_mb']:.1f} MB | "
                       f"{rows[0]['latency_ms']:.0f} ms/img | {time.time() - t0:.0f}s")
+                del model, rows
+            # libera a memoria entre modelos (o cache da GPU do Mac cresce ao longo de uma execucao longa)
+            del fp32
+            gc.collect()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
 
     print(f"\n[ok] resultados em {csv_path}. Rode: python analyze_exp1.py --results {csv_path}")
 
