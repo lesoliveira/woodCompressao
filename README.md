@@ -91,3 +91,19 @@ Uma comparação por correlação de fase entre todas as imagens de cada espéci
 O limiar foi o maior pico encontrado entre imagens de espécies diferentes. A correlação de fase só detecta campos que se sobrepõem, então fotos da mesma amostra sem sobreposição não aparecem. Exemplos em `groups/exemplos_pares_sobrepostos.jpg`.
 
 Na micro, `run_exp2.sh` usa `--groups groups/micro_groups.csv`: imagens do mesmo grupo ficam sempre na mesma partição. Na macro, a divisão por imagem do Experimento 1 foi mantida, e `check_leakage.py` mostra que tirar do teste as cerca de 11 imagens por semente com uma gêmea no treino não muda as conclusões.
+
+## BarkNet 1.0 em servidor Linux com GPU NVIDIA
+
+```bash
+git clone https://github.com/lesoliveira/woodCompressao.git && cd woodCompressao
+bash setup_server.sh                      # uma vez: cria .venv com PyTorch + CUDA e confere o QNNPACK
+bash download_barknet.sh ~/barknet        # ~32 GB do Zenodo (retoma se cair, confere MD5)
+bash flatten_barknet.sh ~/barknet         # simulacao; depois, se estiver certo: ... --apply
+tmux new -s barknet                       # para nao perder o processo ao sair do ssh
+BARKNET=~/barknet bash run_barknet.sh     # preparacao, experimento e analises
+```
+
+`prepare_barknet.py` descobre o campo da arvore no nome dos arquivos, exclui ERB, PEG e PID (como o
+artigo original), guarda no maximo 10 imagens por arvore e divide por arvore (6/2/2). O INT8 usa o
+motor QNNPACK, o mesmo do Mac e do Raspberry Pi: num processador Intel o padrao seria o x86/FBGEMM,
+que ja usa pesos por canal. O treino e a avaliacao FP32 rodam na GPU, e o INT8 na CPU.

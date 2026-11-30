@@ -80,6 +80,9 @@ def parse():
     # detectores e medicao
     ap.add_argument("--knn-k", type=int, default=5)
     ap.add_argument("--threads", type=int, default=4, help="threads de CPU na medida de latencia")
+    ap.add_argument("--fp32-eval-device", default="cpu",
+                    help="dispositivo para avaliar os modelos FP32 (cpu, cuda, mps). Fora da CPU a latencia "
+                         "nao e medida. Os modelos INT8 sao sempre avaliados na CPU.")
     ap.add_argument("--save-scores", action="store_true", help="grava escores por imagem (.npz)")
     ap.add_argument("--save-feats", action="store_true",
                     help="com --save-scores, grava tambem logits de treino e features penultimas (float16)")
@@ -204,7 +207,8 @@ def main():
                     F.set_seed(seed)
                     model = F.qat_int8(fp32, split, cache_map, args, engine, per_channel=args.qat_per_channel,
                                        name=name)
-                rows = evaluate(model, name, split, cache_map, args, dict(ctx, variant=vname(v)))
+                edev = args.fp32_eval_device if v in ("fp32", "fp32_ft") else None
+                rows = evaluate(model, name, split, cache_map, args, dict(ctx, variant=vname(v)), device=edev)
                 append_rows(csv_path, rows)
                 best = max(rows, key=lambda r: r["auroc"])
                 print(f"[{vname(v)}] {name} s{seed}: acc={rows[0]['acc']:.4f} | melhor AUROC={best['auroc']:.4f} "
@@ -216,6 +220,8 @@ def main():
             gc.collect()
             if torch.backends.mps.is_available():
                 torch.mps.empty_cache()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
     print(f"\n[ok] resultados em {csv_path}. Rode: python analyze_exp1.py --results {csv_path}")
 

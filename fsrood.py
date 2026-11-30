@@ -208,12 +208,16 @@ def build_cache(samples, root, cache_dir, short_side, exif_transpose=False):
     """Grava copias redimensionadas (lado menor = short_side). Retorna mapa original -> cache.
     exif_transpose: aplica a rotacao gravada no EXIF (fotos de celular). Usa uma pasta de cache
     propria, para nao misturar com caches antigos gerados sem rotacao."""
+    root_arg = root
     root = Path(root).resolve()
     cache_dir = Path(cache_dir) / (f"short{short_side}" + ("_exif" if exif_transpose else ""))
     mapping = {}
     todo = 0
     for p, _ in samples:
-        rel = Path(p).resolve().relative_to(root)
+        try:
+            rel = Path(p).resolve().relative_to(root)
+        except ValueError:  # p e um link simbolico para fora da raiz (ex.: prepare_barknet.py)
+            rel = Path(os.path.abspath(p)).relative_to(os.path.abspath(root_arg))
         out = (cache_dir / rel).with_suffix(".jpg")
         mapping[p] = str(out)
         if not out.exists():
