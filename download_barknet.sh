@@ -46,6 +46,18 @@ N=$(wc -l < files.tsv)
 TOTAL=$(awk -F'\t' '{s+=$2} END {printf "%.1f", s/1e9}' files.tsv)
 echo "[info] $N arquivos, $TOTAL GB"
 
+# Os zips ja trazem uma pasta com o codigo da especie (BOP.zip -> BOP/...). Descompactando em BOP/
+# isso vira BOP/BOP/. flatten sobe o conteudo de BOP/BOP para BOP/ e remove pastas vazias.
+# Tambem corrige pastas descompactadas por versoes anteriores deste script.
+flatten() {
+    local d=$1
+    if [[ -d "$d/$d" ]]; then
+        find "$d/$d" -mindepth 1 -maxdepth 1 -exec mv -n -t "$d" {} +
+        rmdir "$d/$d" 2>/dev/null || echo "  [aviso] $d/$d nao ficou vazia (nomes repetidos?), confira"
+    fi
+    find "$d" -mindepth 1 -type d -empty -delete
+}
+
 ok=0; fail=0
 while IFS=$'\t' read -r name size md5 url; do
     code=${name%.zip}
@@ -70,6 +82,7 @@ while IFS=$'\t' read -r name size md5 url; do
         unzip -q -o "$out" -d "$code"
         touch "$code/.unzipped"
     fi
+    [[ "$name" == *.zip && -d "$code" ]] && flatten "$code"
     ok=$((ok+1))
 done < files.tsv
 
