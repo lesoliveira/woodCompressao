@@ -30,7 +30,8 @@ KNOWN_DEVICES = re.compile(r"(nexus|s5|s7|galaxy|samsung|lumix|panasonic|dmc|ts5
 
 
 def fields_of(stem):
-    return re.split(r"[_\-\s]+", stem)
+    # so o "_" separa campos: ha dispositivos com espaco no nome (ex.: "Nexus 5")
+    return stem.split("_")
 
 
 def detect_fields(files, species_of):
@@ -50,10 +51,17 @@ def detect_fields(files, species_of):
         imgs_per = [n for c in per_sp.values() for n in c.values()]
         numeric = sum(x.isdigit() for x in vals.values()) / len(vals)
         width = st.median(len(x) for x in vals.values())
+        # fracao dos valores que aparecem em uma unica especie: o numero da arvore e unico na base,
+        # enquanto DAP, numero da foto e data se repetem entre especies
+        sp_of_val = collections.defaultdict(set)
+        for f, x in vals.items():
+            sp_of_val[x].add(species_of[f])
+        exclusive = sum(len(v) == 1 for v in sp_of_val.values()) / len(sp_of_val)
         glob_distinct = len(set(vals.values()))
         ex = list(dict.fromkeys(vals.values()))[:4]
         row = dict(field=i, distintos_por_especie=st.median(n_distinct), imagens_por_valor=st.median(imgs_per),
-                   numerico=round(numeric, 2), distintos_total=glob_distinct, exemplos=ex)
+                   numerico=round(numeric, 2), distintos_total=glob_distinct, exclusivo=round(exclusive, 2),
+                   exemplos=ex)
         report.append(row)
         # arvore: numero curto (datas e horas tem 6 a 8 digitos), varios valores por especie e
         # pelo menos 3 imagens por valor (a hora da foto tem 1 imagem por valor)
@@ -61,10 +69,13 @@ def detect_fields(files, species_of):
                 and 3 <= row["imagens_por_valor"] <= 300):
             cands.append(row)
     tree = None
-    if len(cands) == 1:
+    excl = [r for r in cands if r["exclusivo"] >= 0.9]
+    if len(excl) == 1:
+        tree = excl[0]["field"]
+    elif len(cands) == 1:
         tree = cands[0]["field"]
-    elif len(cands) > 1:
-        # entre os candidatos, a arvore e o que tem mais valores distintos por especie
+    elif len(cands) > 1 and not excl:
+        # numeros de arvore reiniciados em cada especie: o campo com mais valores distintos
         cands.sort(key=lambda r: -r["distintos_por_especie"])
         if cands[0]["distintos_por_especie"] >= 2 * cands[1]["distintos_por_especie"]:
             tree = cands[0]["field"]
@@ -102,14 +113,16 @@ def main():
                 species_of[p] = d.name
     if not files:
         sys.exit(f"nenhuma imagem em {src}")
-    print(f"[info] {len(files)} imagens em {len(sp_dirs)} pastas de especie")
+    print(f"[info] {len(files)} imagens em {len(sp_dirs)} pastas de especie: "
+          + ", ".join(f"{d.name} ({sum(species_of[p] == d.name for p in files)})" for d in sp_dirs))
     print("[info] exemplos de nomes:", ", ".join(p.name for p in files[:: max(1, len(files) // 5)][:5]))
 
     tree_f, dev_f, report = detect_fields(files, species_of)
-    print("\n[deteccao] campos do nome (separados por _ ou -):")
+    print("\n[deteccao] campos do nome (separados por _):")
     for r in report:
         print(f"  campo {r['field']}: {r['distintos_por_especie']:.0f} valores distintos por especie, "
-              f"{r['imagens_por_valor']:.0f} imagens por valor, {r['numerico']:.0%} numericos, ex.: {r['exemplos']}")
+              f"{r['imagens_por_valor']:.0f} imagens por valor, {r['numerico']:.0%} numericos, "
+              f"{r['exclusivo']:.0%} exclusivos de uma especie, ex.: {r['exemplos']}")
     if args.tree_field is not None:
         tree_f = args.tree_field
     if args.device_field is not None:
