@@ -80,6 +80,9 @@ def parse():
     # detectores e medicao
     ap.add_argument("--knn-k", type=int, default=5)
     ap.add_argument("--threads", type=int, default=4, help="threads de CPU na medida de latencia")
+    ap.add_argument("--torch-threads", type=int, default=0,
+                    help="limita as threads de CPU do PyTorch no processo todo (0 = padrao). Em servidores com "
+                         "muitos nucleos, 8 a 16 evita que as threads disputem a CPU.")
     ap.add_argument("--fp32-eval-device", default="cpu",
                     help="dispositivo para avaliar os modelos FP32 (cpu, cuda, mps). Fora da CPU a latencia "
                          "nao e medida. Os modelos INT8 sao sempre avaliados na CPU.")
@@ -150,9 +153,14 @@ def main():
     dname = args.dataset_name or Path(args.data).resolve().name
     csv_path = out / "results.csv"
     finished = done_keys(csv_path)
+    if args.torch_threads:
+        torch.set_num_threads(args.torch_threads)
     engine = F.pick_qengine(args.qengine)
     tdev = F.pick_train_device(args.device)
-    print(f"[info] torch {torch.__version__} | treino em {tdev} | engine INT8 = {engine}")
+    if tdev.type == "cuda":
+        torch.backends.cudnn.benchmark = True
+    print(f"[info] torch {torch.__version__} | treino em {tdev} | engine INT8 = {engine} | "
+          f"threads de CPU = {torch.get_num_threads()}")
 
     classes, samples = F.discover(args.data, args.layout, args.class_digits)
     print(f"[info] {dname}: {len(classes)} especies, {len(samples)} imagens")

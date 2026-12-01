@@ -373,10 +373,16 @@ def model_size_mb(model):
 # Treino
 # ---------------------------------------------------------------------------
 
+def _one_thread(_):
+    """Cada processo de leitura usa 1 thread: com muitos nucleos, threads demais em cada processo
+    disputam a CPU e o treino fica muito mais lento."""
+    torch.set_num_threads(1)
+
+
 def _loader(items, cache_map, args, shuffle=True):
     ds = TrainCrops(items, cache_map, args.crops_per_image)
     return DataLoader(ds, batch_size=args.batch_size, shuffle=shuffle,
-                      num_workers=args.workers, drop_last=len(ds) > args.batch_size)
+                      num_workers=args.workers, worker_init_fn=_one_thread, drop_last=len(ds) > args.batch_size)
 
 
 def _one_epoch(model, loader, opt, device, sched=None, freeze_bn=False):

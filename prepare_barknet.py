@@ -104,7 +104,18 @@ def main():
     args = ap.parse_args()
 
     src = Path(args.src).expanduser().resolve()
-    sp_dirs = sorted(d for d in src.iterdir() if d.is_dir() and d.name != "zips" and not d.name.startswith("."))
+    sp_dirs, skipped = [], []
+    for d in sorted(src.iterdir()):
+        if not d.is_dir() or d.name == "zips" or d.name.startswith("."):
+            continue
+        imgs = [p for p in d.rglob("*") if p.is_file() and p.suffix.lower() in IMG_EXTS]
+        # pasta de especie: os nomes das imagens trazem o codigo da pasta (ex.: 20_BOJ_..._10.jpg)
+        if (d / ".git").exists() or not imgs or sum(d.name in fields_of(p.stem) for p in imgs) < 0.5 * len(imgs):
+            skipped.append(d.name)
+            continue
+        sp_dirs.append(d)
+    if skipped:
+        print(f"[aviso] pastas ignoradas (nao parecem ser de especie): {skipped}")
     files, species_of = [], {}
     for d in sp_dirs:
         for p in sorted(d.rglob("*")):

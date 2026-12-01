@@ -11,12 +11,13 @@
 # O treino e a avaliacao dos modelos FP32 rodam na GPU. Os modelos INT8 sao avaliados na CPU.
 #
 # Antes: bash setup_server.sh (uma vez), baixar a base (download_barknet.sh) e arrumar as pastas.
+# Nao clone este repositorio dentro da pasta da BarkNet.
 #
 # Uso (na pasta do repositorio):
 #   BARKNET=~/barknet bash run_barknet.sh          # tudo
 #   BARKNET=~/barknet bash run_barknet.sh 1 1      # so a etapa 1
 # Variaveis opcionais: SEEDS="0 1 2 3 4", BACKBONES="mobilenet_v3_large efficientnet_lite0",
-#   MAX_PER_TREE=10, TREE_FIELD=N (se a deteccao automatica falhar), THREADS=8, WORKERS=8,
+#   MAX_PER_TREE=10, TREE_FIELD=N (se a deteccao automatica falhar), THREADS=16, WORKERS=8,
 #   DEVICE=cuda (ou cpu), EXTRA="..." (argumentos extras para run_exp1.py).
 # Para nao perder o processo ao sair do ssh, rode dentro do tmux (tmux new -s barknet) ou com
 #   nohup bash run_barknet.sh > barknet.out 2>&1 &
@@ -39,11 +40,13 @@ WORK=${WORK:-$HOME/barknet_exp}
 SEEDS=${SEEDS:-"0 1 2 3 4 5 6 7 8 9"}
 BACKBONES=${BACKBONES:-"mobilenet_v3_large efficientnet_lite0 mobilenet_v2 resnet18"}
 MAX_PER_TREE=${MAX_PER_TREE:-10}
-THREADS=${THREADS:-8}
+THREADS=${THREADS:-16}
 WORKERS=${WORKERS:-8}
 DEVICE=${DEVICE:-cuda}
 EXTRA=${EXTRA:-}
 OUT=results_barknet
+# limita as threads de CPU: num servidor com muitos nucleos, threads demais disputam a CPU
+export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
 mkdir -p "$OUT"
 LOG="$OUT/run_barknet_$(date +%Y%m%d_%H%M).log"
 
@@ -64,7 +67,7 @@ run 1 "preparacao da BarkNet" python prepare_barknet.py --src "$BARKNET" --dst "
 run 2 "BarkNet: FP32, PTQ por tensor e PTQ por canal" \
     python run_exp1.py --data "$WORK" --dataset-name barknet --out "$OUT" --cache "$WORK/../barknet_cache" \
     --short-side 768 --exif-transpose --groups groups/barknet_groups.csv --group-split count \
-    --qengine qnnpack --device "$DEVICE" --fp32-eval-device "$DEVICE" --threads "$THREADS" --workers "$WORKERS" \
+    --qengine qnnpack --device "$DEVICE" --fp32-eval-device "$DEVICE" --threads "$THREADS" --torch-threads "$THREADS" --workers "$WORKERS" \
     --backbones $BACKBONES --seeds $SEEDS --variants fp32 ptq_int8 ptq_int8_pc --save-scores $EXTRA
 
 run 3 "analises" python analyze_exp1.py --results "$OUT/results.csv"
