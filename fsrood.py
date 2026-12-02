@@ -291,10 +291,10 @@ def load_patches(path, max_patches=0):
 # Modelos (versoes quantizaveis do torchvision)
 # ---------------------------------------------------------------------------
 
-BACKBONES = ("mobilenet_v3_large", "mobilenet_v2", "resnet18", "efficientnet_lite0")
+BACKBONES = ("mobilenet_v3_large", "mobilenet_v2", "resnet18", "efficientnet_lite0", "mobilenetv4_conv_small")
 # Modelos sem versao quantizavel no torchvision: quantizados pelo modo FX (rastreamento do grafo),
 # com os mesmos qconfigs (backend qnnpack no ARM) e kernels INT8 reais.
-FX_MODELS = ("efficientnet_lite0",)
+FX_MODELS = ("efficientnet_lite0", "mobilenetv4_conv_small")
 
 
 def build_model(name, n_classes, pretrained=True):
@@ -318,6 +318,18 @@ def build_model(name, n_classes, pretrained=True):
         import timm
         m = timm.create_model("efficientnet_lite0.ra_in1k", pretrained=pretrained, num_classes=n_classes)
         _split_bn_act(m)
+    elif name == "mobilenetv4_conv_small":
+        # MobileNetV4-Conv-S (Qin et al., ECCV 2024; timm, pesos ImageNet a 224 px): blocos UIB com
+        # ate duas depthwise por bloco, so ReLU, sem SE. Mesmo preparo da EfficientNet-Lite0.
+        import timm
+        m = timm.create_model("mobilenetv4_conv_small.e2400_r224_in1k", pretrained=pretrained,
+                              num_classes=n_classes)
+        _split_bn_act(m)
+        # o classificador do timm e uma subclasse de nn.Linear que o modo FX rastreia por dentro e
+        # converte em operacao funcional: troca por um nn.Linear comum, com os mesmos pesos
+        lin = nn.Linear(m.classifier.in_features, m.classifier.out_features)
+        lin.load_state_dict(m.classifier.state_dict())
+        m.classifier = lin
     else:
         raise ValueError(f"backbone desconhecido: {name} (opcoes: {BACKBONES})")
     return m

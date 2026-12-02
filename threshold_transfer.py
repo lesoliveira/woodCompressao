@@ -30,7 +30,7 @@ from scipy.optimize import minimize_scalar
 from scipy.stats import norm
 from sklearn.mixture import GaussianMixture
 
-NETS = "mobilenet_v3_large|mobilenet_v2|resnet18|efficientnet_lite0"
+NETS = "mobilenet_v3_large|mobilenet_v2|resnet18|efficientnet_lite0|mobilenetv4_conv_small"
 TPRS = (0.90, 0.95, 0.99)
 PIS = (0.01, 0.05, 0.20, 0.50)
 

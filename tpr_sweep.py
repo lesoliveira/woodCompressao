@@ -16,7 +16,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 TPRS = [0.80, 0.85, 0.90, 0.95, 0.98, 0.99]
-NETS = "mobilenet_v3_large|mobilenet_v2|resnet18|efficientnet_lite0"
+NETS = "mobilenet_v3_large|mobilenet_v2|resnet18|efficientnet_lite0|mobilenetv4_conv_small"
 VARIANTS = ("fp32", "ptq_int8", "ptq_int8_pc")
 DETECTORS = ("msp", "maxlogit", "energy", "knn", "mahalanobis")
 
