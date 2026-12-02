@@ -29,6 +29,16 @@ barknet,mobilenet_v3_large,ptq_int8_pc,knn,0.43,0.61,0.37,2.03,0.42,1.11,-0.06,2
 barknet,mobilenet_v3_large,ptq_int8_pc,mahalanobis,0.43,0.61,3.51,4.46,1.49,1.1,3.07,4.75
 barknet,mobilenet_v3_large,ptq_int8_pc,maxlogit,0.43,0.61,1.93,3.8,0.99,1.8,1.5,3.57
 barknet,mobilenet_v3_large,ptq_int8_pc,msp,0.43,0.61,1.24,2.63,0.67,1.26,0.81,2.3
+barknet,mobilenetv4_conv_small,ptq_int8,energy,35.06,24.47,63.28,55.64,40.09,27.84,28.22,37.5
+barknet,mobilenetv4_conv_small,ptq_int8,knn,35.06,24.47,25.79,40.95,36.85,27.69,-9.28,27.26
+barknet,mobilenetv4_conv_small,ptq_int8,mahalanobis,35.06,24.47,1.98,33.54,37.64,26.79,-35.71,27.1
+barknet,mobilenetv4_conv_small,ptq_int8,maxlogit,35.06,24.47,62.53,53.14,40.29,27.7,27.46,34.5
+barknet,mobilenetv4_conv_small,ptq_int8,msp,35.06,24.47,60.69,45.66,41.78,27.3,25.63,24.5
+barknet,mobilenetv4_conv_small,ptq_int8_pc,energy,8.59,19.72,11.12,30.95,9.68,22.43,2.53,18.74
+barknet,mobilenetv4_conv_small,ptq_int8_pc,knn,8.59,19.72,6.9,31.3,8.9,23.51,-1.7,14.0
+barknet,mobilenetv4_conv_small,ptq_int8_pc,mahalanobis,8.59,19.72,11.38,36.68,8.7,22.12,1.79,18.94
+barknet,mobilenetv4_conv_small,ptq_int8_pc,maxlogit,8.59,19.72,10.97,30.24,9.66,22.48,2.38,17.82
+barknet,mobilenetv4_conv_small,ptq_int8_pc,msp,8.59,19.72,12.47,26.86,10.11,22.28,3.87,12.61
 barknet,resnet18,ptq_int8,energy,0.1,0.24,0.78,1.67,0.35,0.6,0.68,1.75
 barknet,resnet18,ptq_int8,knn,0.1,0.24,0.3,0.71,0.19,0.33,0.2,0.73
 barknet,resnet18,ptq_int8,mahalanobis,0.1,0.24,0.42,0.9,0.24,0.35,0.32,0.98
