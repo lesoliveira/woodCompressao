@@ -418,8 +418,11 @@ def _one_epoch(model, loader, opt, device, sched=None, freeze_bn=False):
 def train_fp32(name, n_classes, split, cache_map, args, device):
     model = build_model(name, n_classes, pretrained=not args.no_pretrained).to(device)
     loader = _loader(split["train"], cache_map, args)
-    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9,
-                          weight_decay=args.weight_decay, nesterov=True)
+    if getattr(args, "optimizer", "sgd") == "adamw":
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    else:
+        opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9,
+                              weight_decay=args.weight_decay, nesterov=True)
     steps = args.epochs * len(loader)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=max(steps, 1),
                                                 pct_start=0.1)

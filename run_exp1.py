@@ -67,6 +67,8 @@ def parse():
     ap.add_argument("--crops-per-image", type=int, default=4)
     ap.add_argument("--lr", type=float, default=0.01)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--optimizer", choices=["sgd", "adamw"], default="sgd",
+                    help="otimizador do treino FP32 (padrao: SGD com Nesterov, como em todos os experimentos)")
     ap.add_argument("--no-pretrained", action="store_true", help="so para testes rapidos")
     ap.add_argument("--device", default="auto", help="auto | cpu | mps | cuda (treino FP32)")
     ap.add_argument("--workers", type=int, default=2)
