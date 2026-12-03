@@ -1,0 +1,11 @@
+dataset,backbone,A,B,detector,n_seeds,acc_diff_pp,acc_std_pp,acc_A_worse,acc_A_better,acc_p_t,acc_p_wilcoxon,auroc_diff_pp,auroc_std_pp,auroc_A_worse,auroc_A_better,auroc_p_t,auroc_p_wilcoxon,fpr95_diff_pp,fpr95_std_pp,fpr95_A_worse,fpr95_A_better,fpr95_p_t,fpr95_p_wilcoxon
+barknet,mobilenetv4_conv_small,ptq_int8,fp32,energy,10,-68.245,15.388,10,0,0.0,0.002,-22.221,11.524,9,1,0.0002,0.0039,19.983,10.807,10,0,0.0002,0.002
+barknet,mobilenetv4_conv_small,ptq_int8,fp32,knn,10,-68.245,15.388,10,0,0.0,0.002,-20.664,7.461,10,0,0.0,0.002,25.235,9.883,10,0,0.0,0.002
+barknet,mobilenetv4_conv_small,ptq_int8,fp32,mahalanobis,10,-68.245,15.388,10,0,0.0,0.002,-6.939,7.974,8,2,0.0224,0.0195,-0.525,7.203,3,7,0.823,0.4316
+barknet,mobilenetv4_conv_small,ptq_int8,fp32,maxlogit,10,-68.245,15.388,10,0,0.0,0.002,-22.67,11.134,10,0,0.0001,0.002,20.52,11.225,10,0,0.0003,0.002
+barknet,mobilenetv4_conv_small,ptq_int8,fp32,msp,10,-68.245,15.388,10,0,0.0,0.002,-27.314,7.135,10,0,0.0,0.002,20.85,11.554,10,0,0.0003,0.002
+barknet,mobilenetv4_conv_small,ptq_int8_pc,fp32,energy,10,-48.009,29.795,10,0,0.0006,0.002,-18.833,10.763,10,0,0.0004,0.002,19.472,12.769,10,0,0.0009,0.002
+barknet,mobilenetv4_conv_small,ptq_int8_pc,fp32,knn,10,-48.009,29.795,10,0,0.0006,0.002,-16.851,10.087,10,0,0.0005,0.002,21.745,12.519,10,0,0.0004,0.002
+barknet,mobilenetv4_conv_small,ptq_int8_pc,fp32,mahalanobis,10,-48.009,29.795,10,0,0.0006,0.002,-5.638,10.901,6,4,0.1364,0.3223,-0.92,7.014,3,7,0.6881,0.4316
+barknet,mobilenetv4_conv_small,ptq_int8_pc,fp32,maxlogit,10,-48.009,29.795,10,0,0.0006,0.002,-20.567,9.833,10,0,0.0001,0.002,20.53,12.783,10,0,0.0007,0.002
+barknet,mobilenetv4_conv_small,ptq_int8_pc,fp32,msp,10,-48.009,29.795,10,0,0.0006,0.002,-26.933,9.602,10,0,0.0,0.002,20.775,10.344,10,0,0.0001,0.002

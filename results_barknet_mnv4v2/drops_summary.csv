@@ -1,0 +1,11 @@
+dataset,backbone,variant,detector,drop_acc_pct_mean,drop_acc_pct_std,drop_auroc_pct_mean,drop_auroc_pct_std,drop_oscr_pct_mean,drop_oscr_pct_std,gap_pct_mean,gap_pct_std
+barknet,mobilenetv4_conv_small,ptq_int8,energy,73.44,15.7,71.09,37.45,77.47,11.72,-2.34,41.89
+barknet,mobilenetv4_conv_small,ptq_int8,knn,73.44,15.7,63.38,16.85,79.65,11.88,-10.06,22.92
+barknet,mobilenetv4_conv_small,ptq_int8,mahalanobis,73.44,15.7,29.11,40.18,77.11,16.03,-44.33,29.46
+barknet,mobilenetv4_conv_small,ptq_int8,maxlogit,73.44,15.7,72.46,34.29,77.52,11.83,-0.98,39.01
+barknet,mobilenetv4_conv_small,ptq_int8,msp,73.44,15.7,89.17,15.24,79.06,12.27,15.73,19.7
+barknet,mobilenetv4_conv_small,ptq_int8_pc,energy,51.57,31.81,60.45,29.93,57.95,26.69,8.87,37.58
+barknet,mobilenetv4_conv_small,ptq_int8_pc,knn,51.57,31.81,52.71,31.9,58.71,30.14,1.14,28.75
+barknet,mobilenetv4_conv_small,ptq_int8_pc,mahalanobis,51.57,31.81,12.22,65.97,51.83,36.44,-39.36,45.38
+barknet,mobilenetv4_conv_small,ptq_int8_pc,maxlogit,51.57,31.81,68.69,28.08,58.21,26.99,17.12,30.49
+barknet,mobilenetv4_conv_small,ptq_int8_pc,msp,51.57,31.81,90.05,37.45,60.15,27.29,38.48,24.95
