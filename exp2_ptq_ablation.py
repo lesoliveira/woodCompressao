@@ -44,6 +44,13 @@ Pesos ou ativacoes?
 Modelos do modo FX (efficientnet_lite0, mobilenetv4_conv_small): base, pc, a_only, w_only_pt,
 w_only_pc, w_only_none, w_only_dw e w_only_nodw.
 
+Correcoes para a cabeca da MobileNetV4 (a saida da conv_head, o vetor de 1280 dimensoes usado
+como feature, tem canais extremos: o canal mediano usa ~2 dos 256 niveis):
+  pc_head32    pesos por canal, com conv_head + classificador inteiros em FP32
+  pc_head_dyn  pesos por canal no corpo; conv_head (1x1 sobre o vetor ja agregado, equivalente a
+               uma camada linear) e classificador com quantizacao DINAMICA: pesos INT8, saida em
+               ponto flutuante. Mesmo tamanho do INT8, sem a escala unica na saida da conv_head.
+
 Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
 base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
 dos 256 niveis o canal mediano usa. Razoes grandes indicam canais com valores extremos, que uma
@@ -76,11 +83,13 @@ import run_exp1 as R
 CONFIGS = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "cls32",
            "last1", "last3", "pc_fc32", "cal25", "cal400",
            "w_only_dw", "w_only_nodw", "dw_pt", "dw_pc",
-           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only"]
+           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only", "pc_head32", "pc_head_dyn"]
 DW_CONFIGS = ["w_only_dw", "w_only_nodw", "dw_pt", "dw_pc"]
 TYPE_CONFIGS = ["w_only_dw", "w_only_nodw", "w_only_stem", "w_only_pw", "w_only_se", "w_only_head"]
 FP32_CONFIGS = TYPE_CONFIGS + ["w_only_pt", "w_only_pc", "w_only_none"]   # modelos FP32 (pesos simulados)
-FX_CONFIGS = ["base", "pc", "a_only", "w_only_pt", "w_only_pc", "w_only_none", "w_only_dw", "w_only_nodw"]
+FX_CONFIGS = ["base", "pc", "a_only", "w_only_pt", "w_only_pc", "w_only_none", "w_only_dw", "w_only_nodw",
+              "pc_head32", "pc_head_dyn"]
+HEAD_CONFIGS = ["pc_head32", "pc_head_dyn"]       # so mobilenetv4_conv_small
 
 
 def parse():
@@ -301,11 +310,58 @@ def act_stats(fp32, name, calib, cache_map, args, engine):
     return rows
 
 
+class _MNv4Head(nn.Module):
+    """Cabeca da MobileNetV4 depois do pooling: conv_head 1x1 + BN como camada linear, ReLU e classificador."""
+    def __init__(self, m):
+        super().__init__()
+        conv, bn = m.conv_head, m.norm_head[0]
+        std = torch.sqrt(bn.running_var + bn.eps)
+        w = conv.weight.flatten(1) * (bn.weight / std)[:, None]
+        b = bn.bias - bn.running_mean * bn.weight / std
+        if conv.bias is not None:
+            b = b + conv.bias * bn.weight / std
+        self.fc_head = nn.Linear(w.shape[1], w.shape[0])
+        self.fc_head.weight.data.copy_(w)
+        self.fc_head.bias.data.copy_(b)
+        self.act = nn.ReLU()
+        self.classifier = copy.deepcopy(m.classifier)
+
+    def forward(self, x):
+        return self.classifier(self.act(self.fc_head(x.flatten(1))))
+
+
+def _mnv4_head_variant(fp32, cfg, calib, cache_map, args, engine):
+    from torch.ao.quantization import QConfigMapping, quantize_dynamic
+    from torch.ao.quantization.quantize_fx import convert_fx, prepare_fx
+    qc = qconfig_for("pc", engine)
+    if cfg == "pc_head32":
+        qm = QConfigMapping().set_global(qc)
+        for n in ("conv_head", "norm_head", "act2", "flatten", "classifier"):
+            qm = qm.set_module_name(n, None)
+        m = prepare_fx(copy.deepcopy(fp32).cpu().eval(), qm, F._example_input(calib, cache_map, args))
+        for p, _ in calib:
+            m(F.load_patches(cache_map[p], args.max_patches))
+        return convert_fx(m).eval()
+    # pc_head_dyn: corpo INT8 (FX) ate o pooling, cabeca com quantizacao dinamica
+    src = copy.deepcopy(fp32).cpu().eval()
+    head = _MNv4Head(src).eval()
+    for n in ("conv_head", "norm_head", "act2", "flatten", "classifier"):
+        setattr(src, n, nn.Identity())
+    body = prepare_fx(src, QConfigMapping().set_global(qc), F._example_input(calib, cache_map, args))
+    for p, _ in calib:
+        body(F.load_patches(cache_map[p], args.max_patches))
+    body = convert_fx(body).eval()
+    head = quantize_dynamic(head, {nn.Linear}, dtype=torch.qint8)
+    return nn.Sequential(body, head).eval()
+
+
 @torch.no_grad()
 def build_variant(fp32, name, cfg, calib, cache_map, args, engine):
     if cfg == "a_only":
         return _activation_only(_prepare_calibrated(fp32, name, qconfig_for("base", engine), calib,
                                                     cache_map, args)).eval()
+    if cfg in HEAD_CONFIGS:
+        return _mnv4_head_variant(fp32, cfg, calib, cache_map, args, engine)
     if name in F.FX_MODELS:
         if cfg in ("base", "pc"):
             return F.ptq_int8(fp32, calib, cache_map, args, engine, name=name, per_channel=(cfg == "pc"))
@@ -470,6 +526,8 @@ def main():
                        qengine=engine, torch=torch.__version__)
             for cfg in args.configs:
                 if name in F.FX_MODELS and cfg not in FX_CONFIGS:
+                    continue
+                if cfg in HEAD_CONFIGS and name != "mobilenetv4_conv_small":
                     continue
                 if (cfg in ("cls32", "last1", "last3") + tuple(TYPE_CONFIGS) and not name.startswith("mobilenet")
                         and name not in F.FX_MODELS):

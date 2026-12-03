@@ -24,10 +24,11 @@ import pandas as pd
 from scipy import stats
 
 ORDER = ["base", "pc", "a_only", "minmax", "pc_minmax", "w_only_none", "w_only_pt", "w_only_pc",
-         "w_only_dw", "w_only_nodw", "fc32", "pc_fc32", "cls32",
+         "w_only_dw", "w_only_nodw", "pc_head32", "pc_head_dyn", "fc32", "pc_fc32", "cls32",
          "last1", "last3", "cal25", "cal400"]
 LABEL = {"base": "PTQ (backend default)", "pc": "per-channel weights", "minmax": "MinMax activations",
          "pc_minmax": "per-channel + MinMax", "a_only": "activations only (per-tensor)",
+         "pc_head32": "per-channel, head in FP32", "pc_head_dyn": "per-channel, dynamic-quantized head",
          "w_only_none": "FP32 on the same device", "w_only_dw": "weights only, depthwise",
          "w_only_nodw": "weights only, all but depthwise", "w_only_pt": "weights only (per-tensor)",
          "w_only_pc": "weights only (per-channel)", "fc32": "last linear in FP32",
