@@ -18,7 +18,7 @@
 #   BARKNET=~/barknet bash run_barknet.sh 1 1      # so a etapa 1
 # Variaveis opcionais: SEEDS="0 1 2 3 4", BACKBONES="mobilenet_v3_large efficientnet_lite0",
 #   MAX_PER_TREE=10, TREE_FIELD=N (se a deteccao automatica falhar), THREADS=16, WORKERS=8,
-#   DEVICE=cuda (ou cpu), EXTRA="..." (argumentos extras para run_exp1.py).
+#   DEVICE=cuda (ou cpu), EXTRA="..." (argumentos extras para run_exp1.py), OUT=results_barknet (pasta de saida).
 # Para nao perder o processo ao sair do ssh, rode dentro do tmux (tmux new -s barknet) ou com
 #   nohup bash run_barknet.sh > barknet.out 2>&1 &
 #
@@ -44,7 +44,7 @@ THREADS=${THREADS:-16}
 WORKERS=${WORKERS:-8}
 DEVICE=${DEVICE:-cuda}
 EXTRA=${EXTRA:-}
-OUT=results_barknet
+OUT=${OUT:-results_barknet}
 # limita as threads de CPU: num servidor com muitos nucleos, threads demais disputam a CPU
 export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
 mkdir -p "$OUT"
