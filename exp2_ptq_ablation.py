@@ -36,6 +36,19 @@ Sensibilidade por tipo de camada (so os pesos daquele tipo, por tensor, o resto 
   w_only_none  nenhum peso quantizado: o FP32 avaliado no mesmo dispositivo (referencia para --fp32-device)
   (as depthwise sao a w_only_dw acima)
 
+Pesos ou ativacoes?
+  a_only       so as ATIVACOES quantizadas (simulado: as faixas calibradas da base, por tensor, em
+               UINT8), pesos em FP32. Junto com w_only_pt e w_only_pc separa o erro das ativacoes
+               do erro dos pesos: se a pc ainda degrada e a a_only degrada igual, o problema e das ativacoes.
+
+Modelos do modo FX (efficientnet_lite0, mobilenetv4_conv_small): base, pc, a_only, w_only_pt,
+w_only_pc, w_only_none, w_only_dw e w_only_nodw.
+
+Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
+base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
+dos 256 niveis o canal mediano usa. Razoes grandes indicam canais com valores extremos, que uma
+escala unica por tensor nao comporta.
+
 Tambem mede, com --layer-error, o erro relativo de quantizacao bloco a bloco
 (||INT8 - FP32|| / ||FP32||) em imagens conhecidas e desconhecidas: layer_error.csv.
 
@@ -63,10 +76,11 @@ import run_exp1 as R
 CONFIGS = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "cls32",
            "last1", "last3", "pc_fc32", "cal25", "cal400",
            "w_only_dw", "w_only_nodw", "dw_pt", "dw_pc",
-           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none"]
+           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only"]
 DW_CONFIGS = ["w_only_dw", "w_only_nodw", "dw_pt", "dw_pc"]
 TYPE_CONFIGS = ["w_only_dw", "w_only_nodw", "w_only_stem", "w_only_pw", "w_only_se", "w_only_head"]
 FP32_CONFIGS = TYPE_CONFIGS + ["w_only_pt", "w_only_pc", "w_only_none"]   # modelos FP32 (pesos simulados)
+FX_CONFIGS = ["base", "pc", "a_only", "w_only_pt", "w_only_pc", "w_only_none", "w_only_dw", "w_only_nodw"]
 
 
 def parse():
@@ -91,8 +105,11 @@ def parse():
     ap.add_argument("--calib-images", type=int, default=100)
     ap.add_argument("--knn-k", type=int, default=5)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--torch-threads", type=int, default=0, help="limita as threads do PyTorch (servidor)")
+    ap.add_argument("--act-stats", action="store_true",
+                    help="grava act_stats.csv com a faixa das ativacoes por canal (calibracao da base)")
     ap.add_argument("--fp32-device", default="cpu",
-                    help="dispositivo para as configuracoes so de pesos (modelos FP32): cpu, mps ou auto. "
+                    help="dispositivo para as configuracoes so de pesos (modelos FP32): cpu, mps, cuda ou auto. "
                          "Fora da CPU a latencia nao e medida. Compare sempre com a w_only_none do mesmo dispositivo.")
     ap.add_argument("--save-scores", action="store_true")
     ap.add_argument("--save-feats", action="store_true")
@@ -180,6 +197,9 @@ def _fake_quant_weights(model, per_channel, only=None):
         if only == "nodw":
             if is_depthwise(mod):
                 continue
+        elif only == "dw_any":                       # so depthwise, sem depender dos nomes das camadas
+            if not is_depthwise(mod):
+                continue
         elif only is not None and layer_type(qname, mod, nf) != only:
             continue
         if per_channel:
@@ -190,8 +210,115 @@ def _fake_quant_weights(model, per_channel, only=None):
         mod.weight.copy_(torch.clamp(torch.round(w / scale), -127, 127) * scale)
 
 
+def _prepare_calibrated(fp32, name, qc, calib, cache_map, args, hooks=None):
+    """Modelo preparado (observadores inseridos) e calibrado, sem converter. Eager ou FX."""
+    m = copy.deepcopy(fp32).cpu().eval()
+    if name in F.FX_MODELS:
+        from torch.ao.quantization import QConfigMapping
+        from torch.ao.quantization.quantize_fx import prepare_fx
+        m = prepare_fx(m, QConfigMapping().set_global(qc), F._example_input(calib, cache_map, args))
+    else:
+        m.fuse_model(is_qat=False)
+        m.qconfig = qc
+        prepare(m, inplace=True)
+    handles = [o.register_forward_hook(hooks) for _, o in act_observers(m)] if hooks else []
+    for p, _ in calib:
+        m(F.load_patches(cache_map[p], args.max_patches))
+    for h in handles:
+        h.remove()
+    return m
+
+
+def act_observers(m):
+    """(nome, observador) de cada ponto de quantizacao de ativacao de um modelo preparado."""
+    from torch.ao.quantization.observer import ObserverBase
+    return [(n, o) for n, o in m.named_modules()
+            if isinstance(o, ObserverBase) and n.split(".")[-1].startswith("activation_post_process")]
+
+
+def _producer_names(m):
+    """No modo FX, o nome da camada cuja saida cada observador mede (no eager o proprio nome diz)."""
+    names = {}
+    graph = getattr(m, "graph", None)
+    if graph is None:
+        return names
+    for node in graph.nodes:
+        if node.op == "call_module" and "activation_post_process" in str(node.target) and node.args:
+            src = node.args[0]
+            names[str(node.target)] = str(src.target) if src.op == "call_module" else str(src.name)
+    return names
+
+
+class _FakeQuantAct(nn.Module):
+    """Quantiza e desquantiza a ativacao com a escala e o zero calibrados pelo observador."""
+    def __init__(self, obs):
+        super().__init__()
+        s, z = obs.calculate_qparams()
+        self.scale, self.zp = float(s.reshape(-1)[0]), int(z.reshape(-1)[0])
+        self.qmin, self.qmax = int(obs.quant_min), int(obs.quant_max)
+
+    def forward(self, x):
+        return torch.fake_quantize_per_tensor_affine(x, self.scale, self.zp, self.qmin, self.qmax)
+
+
+def _activation_only(prepared):
+    """Troca cada observador de ativacao por quantizacao simulada; pesos continuam em FP32
+    (com o BN ja fundido nas convolucoes, como no modelo INT8)."""
+    for n, o in act_observers(prepared):
+        parent = prepared
+        *path, last = n.split(".")
+        for p in path:
+            parent = getattr(parent, p)
+        setattr(parent, last, _FakeQuantAct(o))
+    return prepared
+
+
+@torch.no_grad()
+def act_stats(fp32, name, calib, cache_map, args, engine):
+    """Faixa das ativacoes por canal, nos pontos de quantizacao da base."""
+    chmax = {}
+
+    def hook(mod, inp, _out):
+        x = inp[0].detach().float()
+        a = x.abs().amax(dim=(0, 2, 3)) if x.dim() == 4 else x.abs().reshape(-1, x.shape[-1]).amax(0)
+        k = id(mod)
+        chmax[k] = a if k not in chmax else torch.maximum(chmax[k], a)
+
+    m = _prepare_calibrated(fp32, name, qconfig_for("base", engine), calib, cache_map, args, hooks=hook)
+    prod = _producer_names(m)
+    rows = []
+    for i, (n, o) in enumerate(act_observers(m)):
+        a = chmax.get(id(o))
+        if a is None:
+            continue
+        s, _ = o.calculate_qparams()
+        s = float(s.reshape(-1)[0])
+        med = float(a.median())
+        rows.append(dict(order=i, point=prod.get(n, n.replace(".activation_post_process", "")),
+                         n_channels=int(a.numel()), absmax=float(a.max()), median_ch_absmax=med,
+                         ratio_max_median=float(a.max()) / max(med, 1e-12), scale=s,
+                         median_ch_levels=med / max(s, 1e-12)))
+    return rows
+
+
 @torch.no_grad()
 def build_variant(fp32, name, cfg, calib, cache_map, args, engine):
+    if cfg == "a_only":
+        return _activation_only(_prepare_calibrated(fp32, name, qconfig_for("base", engine), calib,
+                                                    cache_map, args)).eval()
+    if name in F.FX_MODELS:
+        if cfg in ("base", "pc"):
+            return F.ptq_int8(fp32, calib, cache_map, args, engine, name=name, per_channel=(cfg == "pc"))
+        from torch.ao.quantization.quantize_fx import fuse_fx
+        m = fuse_fx(copy.deepcopy(fp32).cpu().eval())      # conv + BN (+ ReLU) fundidos, como no INT8
+        if cfg == "w_only_none":
+            return m
+        only = {"w_only_dw": "dw", "w_only_nodw": "nodw"}.get(cfg)
+        if only == "dw":
+            _fake_quant_weights(m, per_channel=False, only="dw_any")
+        else:
+            _fake_quant_weights(m, per_channel=cfg.endswith("pc"), only=only)
+        return m
     m = copy.deepcopy(fp32).cpu().eval()
     m.fuse_model(is_qat=False)
     if cfg == "w_only_none":
@@ -271,9 +398,15 @@ def main():
     F.raise_open_files_limit()
     out = Path(args.out)
     engine = F.pick_qengine(args.qengine)
+    if args.torch_threads:
+        torch.set_num_threads(args.torch_threads)
     fp32_dev = args.fp32_device
     if fp32_dev == "auto":
-        fp32_dev = "mps" if torch.backends.mps.is_available() else "cpu"
+        fp32_dev = ("cuda" if torch.cuda.is_available() else
+                    "mps" if torch.backends.mps.is_available() else "cpu")
+    if fp32_dev == "cuda" and not torch.cuda.is_available():
+        print("[aviso] cuda indisponivel, usando cpu")
+        fp32_dev = "cpu"
     if fp32_dev == "mps" and not torch.backends.mps.is_available():
         print("[aviso] mps indisponivel, usando cpu")
         fp32_dev = "cpu"
@@ -308,18 +441,40 @@ def main():
             if not ckpt.exists():
                 print(f"[skip] sem checkpoint {ckpt.name} (rode o Experimento 1 antes)")
                 continue
-            if name in F.FX_MODELS:
-                print(f"[skip] {name}: ablacao so para modelos quantizaveis do torchvision "
-                      f"(use a variante ptq_int8_pc do run_exp1.py)")
-                continue
             fp32 = F.build_model(name, nk, pretrained=False)
             fp32.load_state_dict(torch.load(ckpt, map_location="cpu"))
             fp32.eval()
+            if args.act_stats:
+                as_path = out / "act_stats.csv"
+                as_done = set()
+                if as_path.exists():
+                    with open(as_path) as f:
+                        as_done = {(r["dataset"], int(r["seed"]), r["backbone"]) for r in csv.DictReader(f)}
+                if (args.dataset_name, seed, name) not in as_done:
+                    calib = [split["train"][i] for i in perm[:min(args.calib_images, len(perm))]]
+                    st = [dict(dataset=args.dataset_name, seed=seed, backbone=name, **r)
+                          for r in act_stats(fp32, name, calib, cache_map, args, engine)]
+                    new = not as_path.exists()
+                    with open(as_path, "a", newline="") as f:
+                        w = csv.DictWriter(f, fieldnames=list(st[0]))
+                        if new:
+                            w.writeheader()
+                        w.writerows(st)
+                    r = np.array([x["ratio_max_median"] for x in st])
+                    lv = np.array([x["median_ch_levels"] for x in st])
+                    print(f"  [act_stats] {name} s{seed}: {len(st)} pontos | razao max/mediana: mediana "
+                          f"{np.median(r):.1f}, maior {r.max():.0f} | niveis do canal mediano: mediana "
+                          f"{np.median(lv):.1f}, menor {lv.min():.1f}")
             ctx = dict(dataset=args.dataset_name, seed=seed, backbone=name, n_known=nk, n_unknown=nu,
                        n_test_known=len(split["test_known"]), n_test_unknown=len(split["test_unknown"]),
                        qengine=engine, torch=torch.__version__)
             for cfg in args.configs:
-                if cfg in ("cls32", "last1", "last3") + tuple(TYPE_CONFIGS) and not name.startswith("mobilenet"):
+                if name in F.FX_MODELS and cfg not in FX_CONFIGS:
+                    continue
+                if (cfg in ("cls32", "last1", "last3") + tuple(TYPE_CONFIGS) and not name.startswith("mobilenet")
+                        and name not in F.FX_MODELS):
+                    continue
+                if cfg in ("w_only_dw", "w_only_nodw") and not (name.startswith("mobilenet") or name in F.FX_MODELS):
                     continue
                 if cfg == "w_only_se" and name != "mobilenet_v3_large":
                     continue
@@ -338,7 +493,7 @@ def main():
                 print(f"[{v}] {name} s{seed}: acc={rows[0]['acc']:.4f} | FPR95 energy={byd['energy']['fpr95']:.3f} "
                       f"knn={byd['knn']['fpr95']:.3f} | {rows[0]['size_mb']:.1f} MB | {dev} | {time.time() - t0:.0f}s")
 
-                if args.layer_error and cfg in ("base", "pc") and (args.dataset_name, seed, name, cfg) not in le_done:
+                if args.layer_error and cfg in ("base", "pc") and name not in F.FX_MODELS and (args.dataset_name, seed, name, cfg) not in le_done:
                     n = args.layer_error_images
                     rs = np.random.RandomState(seed + 1000)
                     sel_k = [split["test_known"][i] for i in rs.choice(len(split["test_known"]),

@@ -23,10 +23,13 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-ORDER = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "pc_fc32", "cls32",
+ORDER = ["base", "pc", "a_only", "minmax", "pc_minmax", "w_only_none", "w_only_pt", "w_only_pc",
+         "w_only_dw", "w_only_nodw", "fc32", "pc_fc32", "cls32",
          "last1", "last3", "cal25", "cal400"]
 LABEL = {"base": "PTQ (backend default)", "pc": "per-channel weights", "minmax": "MinMax activations",
-         "pc_minmax": "per-channel + MinMax", "w_only_pt": "weights only (per-tensor)",
+         "pc_minmax": "per-channel + MinMax", "a_only": "activations only (per-tensor)",
+         "w_only_none": "FP32 on the same device", "w_only_dw": "weights only, depthwise",
+         "w_only_nodw": "weights only, all but depthwise", "w_only_pt": "weights only (per-tensor)",
          "w_only_pc": "weights only (per-channel)", "fc32": "last linear in FP32",
          "pc_fc32": "per-channel + last linear FP32", "cls32": "classifier in FP32",
          "last1": "last block + classifier FP32", "last3": "last 3 blocks + classifier FP32",
@@ -76,6 +79,25 @@ def main():
     tab.insert(2, "description", tab.config.map(LABEL))
     print("Diferenca em relacao ao FP32 (pp): acuracia e FPR@95 por detector")
     print(tab.round(2).to_string(index=False))
+
+    as_path = res / "act_stats.csv"
+    if as_path.exists():
+        st = pd.read_csv(as_path)
+        g = st.groupby("backbone")
+        summ = pd.DataFrame({
+            "pontos": g.apply(lambda d: d.groupby("seed").size().mean()),
+            "razao max/mediana (mediana)": g.ratio_max_median.median(),
+            "pontos com razao > 20 (%)": g.ratio_max_median.apply(lambda r: 100 * (r > 20).mean()),
+            "niveis do canal mediano (mediana)": g.median_ch_levels.median(),
+            "pontos com < 8 niveis (%)": g.median_ch_levels.apply(lambda r: 100 * (r < 8).mean()),
+        })
+        summ.round(2).to_csv(res / "act_stats_summary.csv")
+        print("\nAtivacoes: canais extremos e niveis usados pelo canal mediano (calibracao da base)")
+        print(summ.round(1).to_string())
+        worst = (st.groupby(["backbone", "order", "point"]).ratio_max_median.median()
+                 .reset_index().sort_values("ratio_max_median", ascending=False).groupby("backbone").head(5))
+        print("\nPontos com a maior razao max/mediana (mediana sobre as divisoes)")
+        print(worst.round(1).to_string(index=False))
 
     le_path = res / "layer_error.csv"
     if not le_path.exists():
