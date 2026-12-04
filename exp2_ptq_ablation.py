@@ -55,6 +55,9 @@ Onde estao as ativacoes que estragam a MobileNetV4 (estagios: stem, blocks.0 a b
   a_only_<estagio>  so as ativacoes daquele estagio quantizadas (simulado), o resto em FP32
   pc_fp32_<estagio> INT8 real com pesos por canal, com aquele estagio inteiro em FP32
   pc_fp32_b2late    so a metade final do bloco 2 (blocks.2.3 a 2.5, onde estao as faixas extremas) em FP32
+  pc_fp32_b2_b30    bloco 2 e o primeiro bloco do estagio 3 (blocks.3.0) em FP32: a saida do bloco 2
+                    (valores ate ~2400) e quantizada na entrada do blocks.3.0, entao ela tambem fica em FP32
+  pc_fp32_b2late_b30  blocks.2.3 a 2.5 e blocks.3.0 em FP32
 
 Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
 base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
@@ -87,9 +90,11 @@ import run_exp1 as R
 
 STAGES = ["stem", "b0", "b1", "b2", "b3", "b4", "head"]
 STAGE_CONFIGS = ([f"a_only_{st}" for st in STAGES] + [f"pc_fp32_{st}" for st in STAGES if st.startswith("b")]
-                 + ["pc_fp32_b2late"])
+                 + ["pc_fp32_b2late", "pc_fp32_b2_b30", "pc_fp32_b2late_b30"])
 FP32_MODULES = {f"pc_fp32_b{k}": [f"blocks.{k}"] for k in range(5)}
 FP32_MODULES["pc_fp32_b2late"] = ["blocks.2.3", "blocks.2.4", "blocks.2.5"]
+FP32_MODULES["pc_fp32_b2_b30"] = ["blocks.2", "blocks.3.0"]
+FP32_MODULES["pc_fp32_b2late_b30"] = ["blocks.2.3", "blocks.2.4", "blocks.2.5", "blocks.3.0"]
 CONFIGS = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "cls32",
            "last1", "last3", "pc_fc32", "cal25", "cal400",
            "w_only_dw", "w_only_nodw", "dw_pt", "dw_pc",

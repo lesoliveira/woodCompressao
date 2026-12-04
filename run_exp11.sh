@@ -2,14 +2,15 @@
 # Experimento 11 (servidor): a correcao da MobileNetV4 com as 10 divisoes.
 # O experimento 10 mostrou que o dano das ativacoes vem do bloco 2. Aqui:
 #   pc_fp32_b2      INT8 com pesos por canal e o bloco 2 inteiro em FP32 (~3,4 MB)
-#   pc_fp32_b2late  so a metade final do bloco 2 (blocks.2.3 a 2.5) em FP32 (~3,1 MB)
+#   pc_fp32_b2_b30  bloco 2 e blocks.3.0 em FP32. Na BarkNet o bloco 2 sozinho nao basta: a saida dele
+#                   (valores ate ~2400) e quantizada na entrada do blocks.3.0
+#   pc_fp32_b2late_b30  blocks.2.3 a 2.5 e blocks.3.0 em FP32 (versao mais barata)
 #   a_only_b2       so as ativacoes do bloco 2 quantizadas (diagnostico)
 # Configuracoes ja avaliadas sao puladas. Cada base roda em paralelo, numa fila propria.
 #
 # Uso (na pasta do repositorio, dentro do tmux):
-#   bash run_exp11.sh                    # macro e micro
-#   BASES="barknet" bash run_exp11.sh    # BarkNet (so depois que o experimento 10 terminar nela)
-# Variaveis: BASES ("macro micro"), WORK (~/barknet_exp), BASE (~/base), MICRO (~/base_micro),
+#   bash run_exp11.sh
+# Variaveis: BASES ("macro micro barknet"), WORK (~/barknet_exp), BASE (~/base), MICRO (~/base_micro),
 #            SEEDS, THREADS (16), CONFIGS
 
 set -euo pipefail
@@ -17,13 +18,13 @@ cd "$(dirname "$0")"
 [[ -d .venv ]] && source .venv/bin/activate
 export PYTHONUNBUFFERED=1 PYTHONWARNINGS=ignore
 
-BASES=${BASES:-"macro micro"}
+BASES=${BASES:-"macro micro barknet"}
 WORK=${WORK:-$HOME/barknet_exp}
 BASE=${BASE:-$HOME/base}
 MICRO=${MICRO:-$HOME/base_micro}
 SEEDS=${SEEDS:-"0 1 2 3 4 5 6 7 8 9"}
 THREADS=${THREADS:-16}
-CONFIGS=${CONFIGS:-"pc_fp32_b2 pc_fp32_b2late a_only_b2"}
+CONFIGS=${CONFIGS:-"pc_fp32_b2 pc_fp32_b2_b30 pc_fp32_b2late_b30 a_only_b2"}
 export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
 stamp=$(date +%Y%m%d_%H%M)
 
