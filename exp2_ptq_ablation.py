@@ -54,6 +54,7 @@ como feature, tem canais extremos: o canal mediano usa ~2 dos 256 niveis):
 Onde estao as ativacoes que estragam a MobileNetV4 (estagios: stem, blocks.0 a blocks.4, head):
   a_only_<estagio>  so as ativacoes daquele estagio quantizadas (simulado), o resto em FP32
   pc_fp32_<estagio> INT8 real com pesos por canal, com aquele estagio inteiro em FP32
+  pc_fp32_b2late    so a metade final do bloco 2 (blocks.2.3 a 2.5, onde estao as faixas extremas) em FP32
 
 Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
 base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
@@ -85,7 +86,10 @@ import fsrood as F
 import run_exp1 as R
 
 STAGES = ["stem", "b0", "b1", "b2", "b3", "b4", "head"]
-STAGE_CONFIGS = [f"a_only_{st}" for st in STAGES] + [f"pc_fp32_{st}" for st in STAGES if st.startswith("b")]
+STAGE_CONFIGS = ([f"a_only_{st}" for st in STAGES] + [f"pc_fp32_{st}" for st in STAGES if st.startswith("b")]
+                 + ["pc_fp32_b2late"])
+FP32_MODULES = {f"pc_fp32_b{k}": [f"blocks.{k}"] for k in range(5)}
+FP32_MODULES["pc_fp32_b2late"] = ["blocks.2.3", "blocks.2.4", "blocks.2.5"]
 CONFIGS = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "cls32",
            "last1", "last3", "pc_fc32", "cal25", "cal400",
            "w_only_dw", "w_only_nodw", "dw_pt", "dw_pc",
@@ -371,11 +375,11 @@ def _mnv4_head_variant(fp32, cfg, calib, cache_map, args, engine):
         prepared = _prepare_calibrated(fp32, "mobilenetv4_conv_small", qconfig_for("base", engine),
                                        calib, cache_map, args)
         return _activation_only(prepared, stage=cfg.split("_")[-1]).eval()
-    if cfg.startswith("pc_fp32_b"):
-        k = cfg.split("_b")[-1]
-        m = prepare_fx(copy.deepcopy(fp32).cpu().eval(),
-                       QConfigMapping().set_global(qc).set_module_name(f"blocks.{k}", None),
-                       F._example_input(calib, cache_map, args))
+    if cfg in FP32_MODULES:
+        qm = QConfigMapping().set_global(qc)
+        for n in FP32_MODULES[cfg]:
+            qm = qm.set_module_name(n, None)
+        m = prepare_fx(copy.deepcopy(fp32).cpu().eval(), qm, F._example_input(calib, cache_map, args))
         for p, _ in calib:
             m(F.load_patches(cache_map[p], args.max_patches))
         return convert_fx(m).eval()
