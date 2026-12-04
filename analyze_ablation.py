@@ -31,6 +31,8 @@ ORDER = ["base", "pc", "a_only", "minmax", "pc_minmax", "w_only_none", "w_only_p
 LABEL = {"base": "PTQ (backend default)", "pc": "per-channel weights", "minmax": "MinMax activations",
          "pc_minmax": "per-channel + MinMax", "a_only": "activations only (per-tensor)",
          "pc_head32": "per-channel, head in FP32", "pc_head_dyn": "per-channel, dynamic-quantized head",
+         **{f"a_only_{k}": f"activations only, {k}" for k in ("stem", "b0", "b1", "b2", "b3", "b4", "head")},
+         **{f"pc_fp32_b{k}": f"per-channel, blocks.{k} in FP32" for k in range(5)},
          "w_only_none": "FP32 on the same device", "w_only_dw": "weights only, depthwise",
          "w_only_nodw": "weights only, all but depthwise", "w_only_pt": "weights only (per-tensor)",
          "w_only_pc": "weights only (per-channel)", "fc32": "last linear in FP32",
