@@ -1,0 +1,16 @@
+backbone,config,detector,n_seeds,size_mb,latency_ms,d_acc_pp,acc_worse,acc_p,d_auroc_pp,auroc_worse,auroc_p,d_fpr95_pp,fpr95_worse,fpr95_p
+mobilenetv4_conv_small,pc,energy,10,2.7098,22.374,-1.652,9,0.0039,-5.3025,10,0.002,20.3594,10,0.002
+mobilenetv4_conv_small,pc,knn,10,2.7098,22.374,-1.652,9,0.0039,-0.9237,10,0.002,5.8752,9,0.0039
+mobilenetv4_conv_small,pc,mahalanobis,10,2.7098,22.374,-1.652,9,0.0039,-0.0456,4,0.8457,1.0568,6,0.6953
+mobilenetv4_conv_small,pc,maxlogit,10,2.7098,22.374,-1.652,9,0.0039,-5.2135,10,0.002,20.2928,10,0.002
+mobilenetv4_conv_small,pc,msp,10,2.7098,22.374,-1.652,9,0.0039,-4.1963,10,0.002,15.9778,10,0.002
+mobilenetv4_conv_small,pc_head32,energy,10,6.2762,22.0509,-1.652,9,0.0039,-5.287,10,0.002,20.3384,10,0.002
+mobilenetv4_conv_small,pc_head32,knn,10,6.2762,22.0509,-1.652,9,0.0039,-0.922,10,0.002,5.8753,9,0.0039
+mobilenetv4_conv_small,pc_head32,mahalanobis,10,6.2762,22.0509,-1.652,9,0.0039,-0.0406,4,0.8457,1.0928,6,0.625
+mobilenetv4_conv_small,pc_head32,maxlogit,10,6.2762,22.0509,-1.652,9,0.0039,-5.2045,10,0.002,20.3213,10,0.002
+mobilenetv4_conv_small,pc_head32,msp,10,6.2762,22.0509,-1.652,9,0.0039,-4.1875,10,0.002,15.884,10,0.002
+mobilenetv4_conv_small,pc_head_dyn,energy,10,2.6895,20.8464,-1.652,9,0.0039,-5.2917,10,0.002,20.386,10,0.002
+mobilenetv4_conv_small,pc_head_dyn,knn,10,2.6895,20.8464,-1.652,9,0.0039,-0.9221,10,0.002,5.8848,9,0.0039
+mobilenetv4_conv_small,pc_head_dyn,mahalanobis,10,2.6895,20.8464,-1.652,9,0.0039,-0.0483,4,0.8457,1.0464,6,0.7695
+mobilenetv4_conv_small,pc_head_dyn,maxlogit,10,2.6895,20.8464,-1.652,9,0.0039,-5.2117,10,0.002,20.2918,10,0.002
+mobilenetv4_conv_small,pc_head_dyn,msp,10,2.6895,20.8464,-1.652,9,0.0039,-4.1815,10,0.002,16.1229,10,0.002
