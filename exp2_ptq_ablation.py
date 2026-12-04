@@ -51,6 +51,10 @@ como feature, tem canais extremos: o canal mediano usa ~2 dos 256 niveis):
                uma camada linear) e classificador com quantizacao DINAMICA: pesos INT8, saida em
                ponto flutuante. Mesmo tamanho do INT8, sem a escala unica na saida da conv_head.
 
+Onde estao as ativacoes que estragam a MobileNetV4 (estagios: stem, blocks.0 a blocks.4, head):
+  a_only_<estagio>  so as ativacoes daquele estagio quantizadas (simulado), o resto em FP32
+  pc_fp32_<estagio> INT8 real com pesos por canal, com aquele estagio inteiro em FP32
+
 Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
 base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
 dos 256 niveis o canal mediano usa. Razoes grandes indicam canais com valores extremos, que uma
@@ -80,16 +84,18 @@ from torch.ao.quantization import (DeQuantStub, HistogramObserver, MinMaxObserve
 import fsrood as F
 import run_exp1 as R
 
+STAGES = ["stem", "b0", "b1", "b2", "b3", "b4", "head"]
+STAGE_CONFIGS = [f"a_only_{st}" for st in STAGES] + [f"pc_fp32_{st}" for st in STAGES if st.startswith("b")]
 CONFIGS = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "cls32",
            "last1", "last3", "pc_fc32", "cal25", "cal400",
            "w_only_dw", "w_only_nodw", "dw_pt", "dw_pc",
-           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only", "pc_head32", "pc_head_dyn"]
+           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only", "pc_head32", "pc_head_dyn"] + STAGE_CONFIGS
 DW_CONFIGS = ["w_only_dw", "w_only_nodw", "dw_pt", "dw_pc"]
 TYPE_CONFIGS = ["w_only_dw", "w_only_nodw", "w_only_stem", "w_only_pw", "w_only_se", "w_only_head"]
 FP32_CONFIGS = TYPE_CONFIGS + ["w_only_pt", "w_only_pc", "w_only_none"]   # modelos FP32 (pesos simulados)
 FX_CONFIGS = ["base", "pc", "a_only", "w_only_pt", "w_only_pc", "w_only_none", "w_only_dw", "w_only_nodw",
-              "pc_head32", "pc_head_dyn"]
-HEAD_CONFIGS = ["pc_head32", "pc_head_dyn"]       # so mobilenetv4_conv_small
+              "pc_head32", "pc_head_dyn"] + STAGE_CONFIGS
+HEAD_CONFIGS = ["pc_head32", "pc_head_dyn"] + STAGE_CONFIGS       # so mobilenetv4_conv_small
 
 
 def parse():
@@ -270,10 +276,37 @@ class _FakeQuantAct(nn.Module):
         return torch.fake_quantize_per_tensor_affine(x, self.scale, self.zp, self.qmin, self.qmax)
 
 
-def _activation_only(prepared):
+def _stage_of_observers(prepared):
+    """MobileNetV4 (FX): estagio de cada observador, pela ultima camada executada antes dele."""
+    st, last = {}, None
+    for node in prepared.graph.nodes:
+        if node.op != "call_module":
+            continue
+        t = str(node.target)
+        if "activation_post_process" in t:
+            if last is None or last.startswith(("conv_stem", "bn1")):
+                st[t] = "stem"
+            elif last.startswith("blocks."):
+                st[t] = "b" + last.split(".")[1]
+            else:
+                st[t] = "head"
+        else:
+            last = t
+    return st
+
+
+def _activation_only(prepared, stage=None):
     """Troca cada observador de ativacao por quantizacao simulada; pesos continuam em FP32
-    (com o BN ja fundido nas convolucoes, como no modelo INT8)."""
+    (com o BN ja fundido nas convolucoes, como no modelo INT8). stage: so aquele estagio."""
+    st = _stage_of_observers(prepared) if stage else {}
     for n, o in act_observers(prepared):
+        if stage and st.get(n) != stage:
+            parent = prepared
+            *path, last = n.split(".")
+            for p in path:
+                parent = getattr(parent, p)
+            setattr(parent, last, nn.Identity())
+            continue
         parent = prepared
         *path, last = n.split(".")
         for p in path:
@@ -334,6 +367,18 @@ def _mnv4_head_variant(fp32, cfg, calib, cache_map, args, engine):
     from torch.ao.quantization import QConfigMapping, quantize_dynamic
     from torch.ao.quantization.quantize_fx import convert_fx, prepare_fx
     qc = qconfig_for("pc", engine)
+    if cfg.startswith("a_only_"):
+        prepared = _prepare_calibrated(fp32, "mobilenetv4_conv_small", qconfig_for("base", engine),
+                                       calib, cache_map, args)
+        return _activation_only(prepared, stage=cfg.split("_")[-1]).eval()
+    if cfg.startswith("pc_fp32_b"):
+        k = cfg.split("_b")[-1]
+        m = prepare_fx(copy.deepcopy(fp32).cpu().eval(),
+                       QConfigMapping().set_global(qc).set_module_name(f"blocks.{k}", None),
+                       F._example_input(calib, cache_map, args))
+        for p, _ in calib:
+            m(F.load_patches(cache_map[p], args.max_patches))
+        return convert_fx(m).eval()
     if cfg == "pc_head32":
         qm = QConfigMapping().set_global(qc)
         for n in ("conv_head", "norm_head", "act2", "flatten", "classifier"):

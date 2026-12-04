@@ -24,7 +24,9 @@ import pandas as pd
 from scipy import stats
 
 ORDER = ["base", "pc", "a_only", "minmax", "pc_minmax", "w_only_none", "w_only_pt", "w_only_pc",
-         "w_only_dw", "w_only_nodw", "pc_head32", "pc_head_dyn", "fc32", "pc_fc32", "cls32",
+         "w_only_dw", "w_only_nodw", "pc_head32", "pc_head_dyn",
+         "a_only_stem", "a_only_b0", "a_only_b1", "a_only_b2", "a_only_b3", "a_only_b4", "a_only_head",
+         "pc_fp32_b0", "pc_fp32_b1", "pc_fp32_b2", "pc_fp32_b3", "pc_fp32_b4", "fc32", "pc_fc32", "cls32",
          "last1", "last3", "cal25", "cal400"]
 LABEL = {"base": "PTQ (backend default)", "pc": "per-channel weights", "minmax": "MinMax activations",
          "pc_minmax": "per-channel + MinMax", "a_only": "activations only (per-tensor)",
