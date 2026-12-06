@@ -107,9 +107,10 @@ def _log(args, rows, fname):
 def plan(fp32, name, calib, sens, cache_map, args, engine, qconfig_for, act_observers, max_steps=6):
     """Roda os passos 1 e 2 uma vez por modelo e guarda o resultado. Devolve a lista de passos
     [(unidades em FP32, modulos em FP32, modelo INT8, distorcao)]."""
-    key = (name, id(fp32))
+    key = (args.dataset_name, getattr(args, "_seed", -1), name)
     if key in _CACHE:
         return _CACHE[key]
+    _CACHE.clear()                       # um modelo por vez: libera os INT8 do modelo anterior
     qc = qconfig_for("pc", engine)
     f_ref = _features(fp32, sens, cache_map, args)
     ctx = dict(dataset=args.dataset_name, seed=getattr(args, "_seed", -1), backbone=name)
