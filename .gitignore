@@ -24,3 +24,4 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.out
 paper/*.log
+device_models/
