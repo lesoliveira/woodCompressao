@@ -59,6 +59,12 @@ Onde estao as ativacoes que estragam a MobileNetV4 (estagios: stem, blocks.0 a b
                     (valores ate ~2400) e quantizada na entrada do blocks.3.0, entao ela tambem fica em FP32
   pc_fp32_b2late_b30  blocks.2.3 a 2.5 e blocks.3.0 em FP32
 
+Escolha automatica, sem rotulos, do que fica em FP32 (auto_mixed.py):
+  auto_s0 ... auto_s5  o modelo de cada passo do algoritmo guloso (s0 = INT8 com pesos por canal).
+               A distorcao de cada passo, medida em imagens de treino sem rotulo, vai para
+               auto_steps.csv, e a sensibilidade de cada unidade para auto_sensitivity.csv. A regra
+               "menor passo com distorcao <= tau" e aplicada depois, na analise.
+
 Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
 base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
 dos 256 niveis o canal mediano usa. Razoes grandes indicam canais com valores extremos, que uma
@@ -91,6 +97,7 @@ import run_exp1 as R
 STAGES = ["stem", "b0", "b1", "b2", "b3", "b4", "head"]
 STAGE_CONFIGS = ([f"a_only_{st}" for st in STAGES] + [f"pc_fp32_{st}" for st in STAGES if st.startswith("b")]
                  + ["pc_fp32_b2late", "pc_fp32_b2_b30", "pc_fp32_b2late_b30"])
+AUTO_CONFIGS = [f"auto_s{k}" for k in range(6)]
 FP32_MODULES = {f"pc_fp32_b{k}": [f"blocks.{k}"] for k in range(5)}
 FP32_MODULES["pc_fp32_b2late"] = ["blocks.2.3", "blocks.2.4", "blocks.2.5"]
 FP32_MODULES["pc_fp32_b2_b30"] = ["blocks.2", "blocks.3.0"]
@@ -98,12 +105,12 @@ FP32_MODULES["pc_fp32_b2late_b30"] = ["blocks.2.3", "blocks.2.4", "blocks.2.5", 
 CONFIGS = ["base", "pc", "minmax", "pc_minmax", "w_only_pt", "w_only_pc", "fc32", "cls32",
            "last1", "last3", "pc_fc32", "cal25", "cal400",
            "w_only_dw", "w_only_nodw", "dw_pt", "dw_pc",
-           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only", "pc_head32", "pc_head_dyn"] + STAGE_CONFIGS
+           "w_only_stem", "w_only_pw", "w_only_se", "w_only_head", "w_only_none", "a_only", "pc_head32", "pc_head_dyn"] + STAGE_CONFIGS + AUTO_CONFIGS
 DW_CONFIGS = ["w_only_dw", "w_only_nodw", "dw_pt", "dw_pc"]
 TYPE_CONFIGS = ["w_only_dw", "w_only_nodw", "w_only_stem", "w_only_pw", "w_only_se", "w_only_head"]
 FP32_CONFIGS = TYPE_CONFIGS + ["w_only_pt", "w_only_pc", "w_only_none"]   # modelos FP32 (pesos simulados)
 FX_CONFIGS = ["base", "pc", "a_only", "w_only_pt", "w_only_pc", "w_only_none", "w_only_dw", "w_only_nodw",
-              "pc_head32", "pc_head_dyn"] + STAGE_CONFIGS
+              "pc_head32", "pc_head_dyn"] + STAGE_CONFIGS + AUTO_CONFIGS
 HEAD_CONFIGS = ["pc_head32", "pc_head_dyn"] + STAGE_CONFIGS       # so mobilenetv4_conv_small
 
 
@@ -130,6 +137,8 @@ def parse():
     ap.add_argument("--knn-k", type=int, default=5)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--torch-threads", type=int, default=0, help="limita as threads do PyTorch (servidor)")
+    ap.add_argument("--auto-images", type=int, default=64,
+                    help="imagens de treino (sem rotulo, fora da calibracao) para medir a distorcao em auto_s*")
     ap.add_argument("--act-stats", action="store_true",
                     help="grava act_stats.csv com a faixa das ativacoes por canal (calibracao da base)")
     ap.add_argument("--fp32-device", default="cpu",
@@ -583,6 +592,8 @@ def main():
                     continue
                 if cfg in HEAD_CONFIGS and name != "mobilenetv4_conv_small":
                     continue
+                if cfg in AUTO_CONFIGS and cfg != "auto_s0" and name not in F.FX_MODELS:
+                    continue
                 if (cfg in ("cls32", "last1", "last3") + tuple(TYPE_CONFIGS) and not name.startswith("mobilenet")
                         and name not in F.FX_MODELS):
                     continue
@@ -596,7 +607,22 @@ def main():
                 n_cal = {"cal25": 25, "cal400": 400}.get(cfg, args.calib_images)
                 calib = [split["train"][i] for i in perm[:min(n_cal, len(perm))]]
                 t0 = time.time()
-                qm = build_variant(fp32, name, cfg, calib, cache_map, args, engine)
+                if cfg in AUTO_CONFIGS:
+                    import auto_mixed
+                    args._seed = seed
+                    n0 = min(args.calib_images, len(perm))
+                    sel = perm[n0:n0 + args.auto_images]
+                    if len(sel) < args.auto_images:                 # base pequena: reaproveita a calibracao
+                        sel = perm[:args.auto_images]
+                    sens = [split["train"][i] for i in sel]
+                    steps = auto_mixed.plan(fp32, name, calib, sens, cache_map, args, engine,
+                                            qconfig_for, act_observers)
+                    k = int(cfg.split("_s")[-1])
+                    if k >= len(steps):
+                        continue
+                    qm = steps[k][2]
+                else:
+                    qm = build_variant(fp32, name, cfg, calib, cache_map, args, engine)
                 dev = fp32_dev if cfg in FP32_CONFIGS else "cpu"
                 rows = R.evaluate(qm, name, split, cache_map, args, dict(ctx, variant=v),
                                   device=dev)
