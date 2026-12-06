@@ -17,7 +17,7 @@ export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
 stamp=$(date +%Y%m%d_%H%M)
 
 for d in results_bark/ckpt results_bark_v2/ckpt; do
-    n=$(ls "$d" 2>/dev/null | wc -l)
+    n=$(find "$d" -name '*.pt' 2>/dev/null | wc -l || true)
     echo "[info] $d: $n checkpoints"
     (( n > 0 )) || { echo "[erro] faltam os checkpoints em $d (copie do Mac)"; exit 1; }
 done
