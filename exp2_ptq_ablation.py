@@ -64,6 +64,8 @@ Escolha automatica, sem rotulos, do que fica em FP32 (auto_mixed.py):
                A distorcao de cada passo, medida em imagens de treino sem rotulo, vai para
                auto_steps.csv, e a sensibilidade de cada unidade para auto_sensitivity.csv. A regra
                "menor passo com distorcao <= tau" e aplicada depois, na analise.
+  autod_s0 ... autod_s5  o mesmo, mas a cabeca, quando escolhida, recebe quantizacao dinamica em
+               vez de FP32 (so MobileNetV4). Passos em auto_steps_dyn.csv.
 
 Com --act-stats, grava act_stats.csv: para cada ponto de quantizacao de ativacao (calibracao da
 base), o maior valor absoluto por canal, a razao entre o canal maximo e o canal mediano e quantos
@@ -97,7 +99,7 @@ import run_exp1 as R
 STAGES = ["stem", "b0", "b1", "b2", "b3", "b4", "head"]
 STAGE_CONFIGS = ([f"a_only_{st}" for st in STAGES] + [f"pc_fp32_{st}" for st in STAGES if st.startswith("b")]
                  + ["pc_fp32_b2late", "pc_fp32_b2_b30", "pc_fp32_b2late_b30"])
-AUTO_CONFIGS = [f"auto_s{k}" for k in range(6)]
+AUTO_CONFIGS = [f"auto_s{k}" for k in range(6)] + [f"autod_s{k}" for k in range(6)]
 FP32_MODULES = {f"pc_fp32_b{k}": [f"blocks.{k}"] for k in range(5)}
 FP32_MODULES["pc_fp32_b2late"] = ["blocks.2.3", "blocks.2.4", "blocks.2.5"]
 FP32_MODULES["pc_fp32_b2_b30"] = ["blocks.2", "blocks.3.0"]
@@ -594,6 +596,8 @@ def main():
                     continue
                 if cfg in AUTO_CONFIGS and cfg != "auto_s0" and name not in F.FX_MODELS:
                     continue
+                if cfg.startswith("autod_") and name != "mobilenetv4_conv_small":
+                    continue
                 if (cfg in ("cls32", "last1", "last3") + tuple(TYPE_CONFIGS) and not name.startswith("mobilenet")
                         and name not in F.FX_MODELS):
                     continue
@@ -616,7 +620,8 @@ def main():
                         sel = perm[:args.auto_images]
                     sens = [split["train"][i] for i in sel]
                     steps = auto_mixed.plan(fp32, name, calib, sens, cache_map, args, engine,
-                                            qconfig_for, act_observers)
+                                            qconfig_for, act_observers,
+                                            head="dyn" if cfg.startswith("autod_") else "fp32")
                     k = int(cfg.split("_s")[-1])
                     if k >= len(steps):
                         continue

@@ -17,6 +17,9 @@ Passos, para um modelo FP32 ja treinado:
   3. Para uma tolerancia tau, usa o menor prefixo com D <= tau. Se o INT8 com pesos por canal ja
      tem D <= tau, nada fica em FP32.
 
+Variante "dyn" (so MobileNetV4): quando a cabeca e escolhida, em vez de FP32 ela recebe
+quantizacao dinamica (pesos INT8, saida em ponto flutuante), que tem o tamanho do INT8.
+
 So para modelos do modo FX (EfficientNet-Lite0, MobileNetV4). Nos modelos eager do torchvision o
 passo 1 a 3 nao se aplica (pedacos em FP32 exigiriam QuantStub/DeQuantStub manuais): a funcao
 devolve o INT8 com pesos por canal e registra a distorcao dele, o que ja diz se a regra mandaria
@@ -81,9 +84,19 @@ def _prepared(fp32, qc, calib, cache_map, args):
     return m
 
 
-def _int8_with_fp32(fp32, qc, fp32_modules, calib, cache_map, args):
+def _int8_with_fp32(fp32, qc, fp32_modules, calib, cache_map, args, dyn_head_mods=None):
     from torch.ao.quantization import QConfigMapping
     from torch.ao.quantization.quantize_fx import convert_fx, prepare_fx
+    if dyn_head_mods:
+        from torch.ao.quantization import quantize_dynamic
+        from exp2_ptq_ablation import _MNv4Head
+        src = copy.deepcopy(fp32).cpu().eval()
+        head = _MNv4Head(src).eval()
+        for n in ("conv_head", "norm_head", "act2", "flatten", "classifier"):
+            setattr(src, n, nn.Identity())
+        body = _int8_with_fp32(src, qc, [m for m in fp32_modules if m not in dyn_head_mods],
+                               calib, cache_map, args)
+        return nn.Sequential(body, quantize_dynamic(head, {nn.Linear}, dtype=torch.qint8)).eval()
     qm = QConfigMapping().set_global(qc)
     for n in fp32_modules:
         qm = qm.set_module_name(n, None)
@@ -104,10 +117,13 @@ def _log(args, rows, fname):
         w.writerows(rows)
 
 
-def plan(fp32, name, calib, sens, cache_map, args, engine, qconfig_for, act_observers, max_steps=6):
+def plan(fp32, name, calib, sens, cache_map, args, engine, qconfig_for, act_observers, max_steps=6,
+         head="fp32"):
     """Roda os passos 1 e 2 uma vez por modelo e guarda o resultado. Devolve a lista de passos
     [(unidades em FP32, modulos em FP32, modelo INT8, distorcao)]."""
-    key = (args.dataset_name, getattr(args, "_seed", -1), name)
+    key = (args.dataset_name, getattr(args, "_seed", -1), name, head)
+    dyn = head == "dyn" and name == "mobilenetv4_conv_small"
+    suffix = "_dyn" if head == "dyn" else ""
     if key in _CACHE:
         return _CACHE[key]
     _CACHE.clear()                       # um modelo por vez: libera os INT8 do modelo anterior
@@ -156,7 +172,8 @@ def plan(fp32, name, calib, sens, cache_map, args, engine, qconfig_for, act_obse
         d_unit[u] = _distortion(f_ref, _features(m.eval(), sens, cache_map, args))
         sens_rows.append(dict(ctx, unit=u, n_points=sum(1 for v in owner.values() if v == u),
                               distortion=d_unit[u]))
-    _log(args, sens_rows, "auto_sensitivity.csv")
+    if not suffix:
+        _log(args, sens_rows, "auto_sensitivity.csv")
     rank = sorted(order, key=lambda u: -d_unit[u])
     print(f"  [auto] {name}: unidades mais sensiveis: " +
           ", ".join(f"{u} {d_unit[u]:.4f}" for u in rank[:4]))
@@ -166,12 +183,13 @@ def plan(fp32, name, calib, sens, cache_map, args, engine, qconfig_for, act_obse
 
     def add_step(added):
         fm = [x for u in chosen for x in mods[u]]
-        qm = _int8_with_fp32(fp32, qc, fm, calib, cache_map, args)
+        qm = _int8_with_fp32(fp32, qc, fm, calib, cache_map, args,
+                             dyn_head_mods=mods["head"] if dyn and "head" in chosen else None)
         d = _distortion(f_ref, _features(qm, sens, cache_map, args))
         steps.append((list(chosen), fm, qm, d))
         step_rows.append(dict(ctx, step=len(steps) - 1, added="+".join(added), fp32_units="+".join(chosen),
                               size_mb=round(F.model_size_mb(qm), 3), distortion=d))
-        print(f"  [auto] {name} passo {len(steps) - 1}: FP32 = {'+'.join(chosen) or 'nada'} | "
+        print(f"  [auto{suffix}] {name} passo {len(steps) - 1}: FP32 = {'+'.join(chosen) or 'nada'} | "
               f"{F.model_size_mb(qm):.2f} MB | distorcao {d:.4f}")
 
     add_step([])
@@ -185,7 +203,7 @@ def plan(fp32, name, calib, sens, cache_map, args, engine, qconfig_for, act_obse
         chosen.extend(added)
         chosen.sort(key=order.index)
         add_step(added)
-    _log(args, step_rows, "auto_steps.csv")
+    _log(args, step_rows, f"auto_steps{suffix}.csv")
     _CACHE[key] = steps
     return steps
 
