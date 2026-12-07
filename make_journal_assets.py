@@ -503,10 +503,61 @@ def unwrap(name, size=r"\footnotesize", sep="3pt"):
     f.write_text(t)
 
 
+
+# ---------------------------------------------------------------- Figura: varredura do ponto de operacao
+TPRS = [80, 85, 90, 95, 98, 99]
+TPR_FILES = {"macro": "results_tpr_sweep/tpr_sweep.csv", "micro": "results_tpr_sweep/tpr_sweep.csv",
+             "bark": "results_tpr_sweep/tpr_sweep.csv", "barknet": "results_barknet/tpr_sweep/tpr_sweep.csv"}
+
+
+def fig_tpr(det="energy"):
+    """Delta FPR (INT8 - FP32) em funcao do TPR do ponto de operacao, quatro bases, media +- erro padrao.
+    MobileNetV4 fica de fora (receita nova so tem a varredura de AmzBark); ele esta nas tabelas."""
+    nets = ["mobilenet_v2", "mobilenet_v3_large", "efficientnet_lite0", "resnet18"]
+    fig, axes = plt.subplots(2, 2, figsize=(5.6, 3.9), sharey=True, sharex=True)
+    x = np.arange(len(TPRS))
+    for ax, ds in zip(axes.ravel(), DATASETS):
+        t = pd.read_csv(TPR_FILES[ds])
+        t = t[(t.detector == det) & (t.dataset == ds)]
+        for net in nets:
+            ref = t[(t.backbone == net) & (t.variant == "fp32")].set_index("seed")
+            for v, ls, mfc in (("ptq_int8", "-", NCOLOR[net]), ("ptq_int8_pc", "--", "white")):
+                q = t[(t.backbone == net) & (t.variant == v)].set_index("seed")
+                s = sorted(set(q.index) & set(ref.index))
+                if not s:
+                    continue
+                d = np.stack([(q.loc[s, f"fpr{p}"] - ref.loc[s, f"fpr{p}"]).to_numpy() * 100 for p in TPRS], 1)
+                m, se = d.mean(0), d.std(0, ddof=1) / np.sqrt(len(s))
+                ax.fill_between(x, m - se, m + se, color=NCOLOR[net], alpha=0.15, lw=0)
+                ax.plot(x, m, ls=ls, color=NCOLOR[net], lw=1.0, marker="o", ms=3, mfc=mfc, mec=NCOLOR[net], mew=0.8)
+                NUM[f"tpr/{ds}/{net}/{v}/{det}"] = dict(zip([f"fpr{p}" for p in TPRS], m.round(2).tolist()), n=len(s))
+            fp = ref[[f"fpr{p}" for p in TPRS]].mean() * 100
+            NUM[f"tpr/{ds}/{net}/fp32/{det}"] = fp.round(1).to_dict()
+        ax.axhline(0, color="0.5", lw=0.6)
+        ax.axvline(TPRS.index(95), color="0.8", lw=0.6, ls=":", zorder=0)
+        ax.set_xticks(x)
+        ax.set_xticklabels([str(p) for p in TPRS])
+        ax.set_title(DLABEL[ds], loc="left")
+        ax.grid(axis="y", color="0.92", lw=0.5)
+        ax.set_axisbelow(True)
+    for ax in axes[1]:
+        ax.set_xlabel("TPR of the operating point (%)")
+    for ax in axes[:, 0]:
+        ax.set_ylabel(r"$\Delta$FPR (pp), Energy")
+    h = [plt.Line2D([], [], color=NCOLOR[n], marker="o", ms=3, lw=1.0, label=NLABEL[n]) for n in nets]
+    h += [plt.Line2D([], [], color="0.3", lw=1.0, label="per-tensor (default)"),
+          plt.Line2D([], [], color="0.3", lw=1.0, ls="--", marker="o", ms=3, mfc="white", label="per-channel")]
+    fig.legend(handles=h, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.53, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.savefig(OUT / "figs/tpr_sweep.pdf")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     table_datasets()
     table_main()
     fig_deltas()
+    fig_tpr()
     table_mechanism()
     fig_stages()
     table_fix()

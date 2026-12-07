@@ -245,12 +245,12 @@ The bark datasets are harder in FP32, with an FPR@95 of 62 to 71\% against 8 to 
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.6\textwidth]{figs/tpr_sweep.pdf}
-\caption{Paired $\Delta$FPR of the per-tensor (solid) and per-channel (dashed) INT8 models as a function of the TPR of the operating point, Energy detector, wood datasets (mean $\pm$ standard error over ten splits).}
+\includegraphics[width=0.85\textwidth]{figs/tpr_sweep.pdf}
+\caption{Paired $\Delta$FPR of the per-tensor (solid) and per-channel (dashed) INT8 models as a function of the TPR of the operating point, Energy detector, four datasets (mean $\pm$ standard error over ten splits). MobileNetV4, whose differences are reported in Table~\ref{tab:main}, is not shown.}
 \label{fig:tpr}
 \end{figure}
 
-The choice of 95\% TPR does not drive these conclusions. Fig.~\ref{fig:tpr} repeats the comparison at operating points between 80 and 99\% TPR on the wood datasets. The degradation appears at every operating point and is largest at 99\% TPR in four of the six settings, which is the strict regime a field tool would use to avoid rejecting known species (+15.6 and +14.8\,pp for MobileNetV3). On BarkNet, where the FPR of the FP32 model is already high at 99\% TPR, the largest differences appear between 80 and 95\% TPR. AUROC, a threshold-free summary, hides most of the problem: on Micro it drops by only 1.4 to 2.6\,pp for the networks whose FPR@95 doubles.
+The choice of 95\% TPR does not drive these conclusions. Fig.~\ref{fig:tpr} repeats the comparison at operating points between 80 and 99\% TPR on the four datasets. The degradation appears at every operating point. On the wood datasets it is largest at 99\% TPR in four of the six settings, which is the strict regime a field tool would use to avoid rejecting known species (+15.6 and +14.8\,pp for MobileNetV3). On the bark datasets it is largest between 80 and 95\% TPR and shrinks at 99\%, because at that point the FP32 models already accept 84 to 90\% of the unknown images and little room is left for degradation. AUROC, a threshold-free summary, hides most of the problem: on Micro it drops by only 1.4 to 2.6\,pp for the networks whose FPR@95 doubles.
 
 Logit-based detectors suffered the most. kNN and Mahalanobis also degraded under per-tensor quantization, but less than Energy in almost every case, and Mahalanobis was the most stable detector in most diagnostic experiments.
 
