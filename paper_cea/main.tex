@@ -15,6 +15,9 @@
 
 \journal{Computers and Electronics in Agriculture}
 
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+
 \begin{document}
 
 \begin{frontmatter}
@@ -72,16 +75,18 @@ Code, splits and all per-split results are publicly available.\footnote{\url{htt
 
 \subsection{Datasets}
 
+\begin{figure}[!t]
+\centering
+\IfFileExists{figs/datasets.jpg}{\includegraphics[width=0.85\textwidth]{figs/datasets.jpg}}{\fbox{\parbox{0.8\textwidth}{\centering\todo{run make\_dataset\_figure.py on the server}}}}
+\caption{Examples of the four datasets, one image of each of four species (central square crop). Macro: macroscopic cross-sections. Micro: microscopic cross-sections (two softwoods and two hardwoods). AmzBark and BarkNet: bark photographs taken in the field.}
+\label{fig:datasets}
+\end{figure}
+
+
 Table~\ref{tab:datasets} summarizes the four datasets, and Fig.~\ref{fig:datasets} shows examples of each. \emph{Macro} \citep{paula2014forest} contains 2,942 macroscopic images of the cross-section of 41 species, acquired in the laboratory at $3264\times2448$ pixels. \emph{Micro} \citep{martins2013database} contains 2,240 microscopic images of 112 species (37 softwoods and 75 hardwoods) at $1024\times768$ pixels. In Micro, a phase-correlation check found duplicates and overlapping fields of view, so overlapping images are grouped and always assigned to the same partition.
 
 The two bark datasets were photographed in the field with consumer devices. \emph{AmzBark} \citep{gama2025bark} contains 2,803 photographs of 16 commercial Amazonian species, ten trees per species, taken in three sustainable forest management units in the state of Mato Grosso, Brazil, with a Canon camera and an iPhone 11. \emph{BarkNet} \citep{carpentier2018barknet} contains photographs of North American species taken with several smartphones and a compact camera. We excluded three species with few trees, kept at most ten images per tree, and obtained 9,692 images of 999 trees of 20 species. In both bark datasets all images of a tree are assigned to the same partition, so that a model is never tested on a tree it saw in training. The orientation stored in the EXIF metadata of the phone photographs is applied before processing.
 
-\begin{figure}[!htbp]
-\centering
-\IfFileExists{figs/datasets.jpg}{\includegraphics[width=0.9\textwidth]{figs/datasets.jpg}}{\fbox{\parbox{0.8\textwidth}{\centering\todo{run make\_dataset\_figure.py on the server}}}}
-\caption{Examples of the four datasets, one image of each of four species (central square crop). Macro: macroscopic cross-sections. Micro: microscopic cross-sections (two softwoods and two hardwoods). AmzBark and BarkNet: bark photographs taken in the field.}
-\label{fig:datasets}
-\end{figure}
 
 \subsection{Open-set protocol}
 
