@@ -103,13 +103,39 @@ The first four networks were fine-tuned with stochastic gradient descent for 15 
 
 \subsection{Unknown-species detection}
 
-Each detector assigns a score $s(x)$ to a test image $x$, higher for images that look like known species, and the image is accepted as known when $s(x)\ge t$. Let $z(x)\in\mathbb{R}^K$ be the logits over the $K$ known species and $f(x)$ the penultimate feature vector, both averaged over the patches. We used five scores:
-\begin{align}
-s_{\text{MSP}}(x) &= \max_k \frac{e^{z_k}}{\sum_j e^{z_j}}, &
-s_{\text{MaxLogit}}(x) &= \max_k z_k, &
-s_{\text{Energy}}(x) &= \log \sum_k e^{z_k},
-\end{align}
-the negative distance between the L2-normalized feature and its $k$-th nearest normalized training feature ($k=5$, kNN) \citep{sun2022knn}, and the negative minimum Mahalanobis distance to the class means with a shared covariance estimated by Ledoit-Wolf shrinkage \citep{lee2018simple,ledoit2004well}. The feature-based detectors are fit on the training features of the model being evaluated, so the INT8 model uses its own features. The tables report Energy and kNN as representatives of the logit-based and feature-based families. Results for all five detectors are in the repository.
+Each detector assigns a score $s(x)$ to a test image $x$, higher for images that look like known species, and the image is accepted as one of the known species when $s(x)\ge t$, where $t$ is the rejection threshold. We used five post-hoc detectors, which are computed from a trained classifier without changing it. Three use the logits $z(x)\in\mathbb{R}^K$ over the $K$ known species, and two use the penultimate feature vector $f(x)\in\mathbb{R}^D$, the input of the classification layer. Both are averaged over the patches of the image.
+
+\paragraph{Maximum softmax probability (MSP)} The confidence of the predicted class \citep{hendrycks2017baseline},
+\begin{equation}
+s_{\text{MSP}}(x) = \max_{k} \frac{\exp z_k(x)}{\sum_{j=1}^{K} \exp z_j(x)}.
+\end{equation}
+It is the most common baseline. Because the softmax normalizes the logits, an image with uniformly large logits and one with uniformly small logits can receive the same score.
+
+\paragraph{Maximum logit (MaxLogit)} The largest logit before normalization \citep{hendrycks2022scaling},
+\begin{equation}
+s_{\text{MaxLogit}}(x) = \max_{k}\, z_k(x).
+\end{equation}
+It keeps the magnitude information that the softmax discards, which helps when the number of classes is large or the classes are similar.
+
+\paragraph{Energy} The negative free energy of the logits, with temperature 1 \citep{liu2020energy},
+\begin{equation}
+s_{\text{Energy}}(x) = \log \sum_{k=1}^{K} \exp z_k(x).
+\end{equation}
+It is a smooth version of MaxLogit that takes all the logits into account, and \citet{liu2020energy} showed that it is better aligned with the density of the training data than the softmax confidence.
+
+\paragraph{k-nearest neighbors (kNN)} The negative Euclidean distance between the L2-normalized feature of the test image and its $k$-th nearest neighbor among the normalized features of the training images \citep{sun2022knn},
+\begin{equation}
+s_{\text{kNN}}(x) = -\left\| \frac{f(x)}{\|f(x)\|} - \frac{f(x_{(k)})}{\|f(x_{(k)})\|} \right\|_2, \qquad k=5,
+\end{equation}
+where $x_{(k)}$ is the $k$-th closest training image. It makes no assumption about the distribution of the features, and an image is rejected when it falls far from all the training images.
+
+\paragraph{Mahalanobis} The negative squared Mahalanobis distance to the closest class mean \citep{lee2018simple},
+\begin{equation}
+s_{\text{Maha}}(x) = -\min_{k}\, \big(f(x)-\mu_k\big)^{\top} \Sigma^{-1} \big(f(x)-\mu_k\big),
+\end{equation}
+where $\mu_k$ is the mean training feature of species $k$ and $\Sigma$ is a covariance matrix shared by all species, estimated from the class-centered training features. Because the feature dimension (512 to 1,280) is larger than the number of training images of some datasets, $\Sigma$ is estimated with Ledoit-Wolf shrinkage \citep{ledoit2004well}. The distance weighs each direction of the feature space by the inverse of its variance, so directions where the known species vary little dominate the score.
+
+The feature-based detectors are fit on the training features of the model being evaluated, so the INT8 model uses its own features and its own class means and covariance. The logit-based detectors need no fitting. The tables report Energy and kNN as representatives of the two families, and the results for all five detectors are in the repository.
 
 \subsection{Quantization}
 
