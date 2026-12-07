@@ -109,13 +109,13 @@ Each detector assigns a score $s(x)$ to a test image $x$, higher for images that
 \begin{equation}
 s_{\text{MSP}}(x) = \max_{k} \frac{\exp z_k(x)}{\sum_{j=1}^{K} \exp z_j(x)}.
 \end{equation}
-It is the most common baseline. As an example with $K=4$ species, a photograph of a known species with logits $z=(4.0,\,1.0,\,0.5,\,0.0)$ yields the probabilities $(0.910,\,0.045,\,0.027,\,0.017)$ and $s_{\text{MSP}}=0.91$. A photograph of an unknown species that resembles several known ones, with logits $(1.5,\,1.2,\,1.0,\,0.8)$, yields $(0.352,\,0.260,\,0.213,\,0.175)$ and $s_{\text{MSP}}=0.35$. With a threshold $t=0.5$, the first image is assigned to the first species and the second is rejected as unknown. The softmax depends only on the differences between the logits, so adding the same constant to all of them leaves the score unchanged. The logits $(14.0,\,11.0,\,10.5,\,10.0)$ also give $s_{\text{MSP}}=0.91$, although the network responds much more strongly to this image.
+It is the most common baseline. Because the softmax normalizes the logits, an image with uniformly large logits and one with uniformly small logits can receive the same score.
 
 \paragraph{Maximum logit (MaxLogit)} The largest logit before normalization \citep{hendrycks2022scaling},
 \begin{equation}
 s_{\text{MaxLogit}}(x) = \max_{k}\, z_k(x).
 \end{equation}
-It keeps the magnitude information that the softmax discards, which helps when the number of classes is large or the classes are similar. In the example above, the first and third images, which have the same MSP, receive scores of 4.0 and 14.0.
+It keeps the magnitude information that the softmax discards, which helps when the number of classes is large or the classes are similar.
 
 \paragraph{Energy} The negative free energy of the logits, with temperature 1 \citep{liu2020energy},
 \begin{equation}
