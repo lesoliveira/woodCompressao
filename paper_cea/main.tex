@@ -214,7 +214,7 @@ $\tilde M\leftarrow$ INT8 model with per-channel weights\;
 
 \subsection{Rejection threshold in the field}
 
-In practice the rejection threshold is calibrated once, for example to accept 95\% of the known images of a calibration set, and then shipped with the model. We measured what happens when the threshold calibrated on the FP32 model is used unchanged on the INT8 model, and compared it with three recalibrations that need no labels: the quantile of a stream of unlabeled field images, as if all were known (\emph{pool}), the quantile of the known component of a two-component Gaussian mixture fit to that stream, and the density minimum between the two components of the mixture \todo{cite Viotto et al. 2026, arXiv:2607.05329}. The known test images of each split were divided into a calibration half and an evaluation half, and the unlabeled stream contained a fraction $\pi\in\{1, 5, 20, 50\}\%$ of unknown images. This analysis used the scores saved for the first four networks.
+In practice the rejection threshold is calibrated once, for example to accept 95\% of the known images of a calibration set, and then shipped with the model. We measured what happens when the threshold calibrated on the FP32 model is used unchanged on the INT8 model, and compared it with a recalibration that needs no labels: the quantile of the scores of a stream of unlabeled field images, treated as if all of them were known. The known test images of each split were divided into a calibration half and an evaluation half, and the unlabeled stream contained a fraction $\pi\in\{1, 5, 20, 50\}\%$ of unknown images. This analysis used the scores saved for the first four networks.
 
 \subsection{Metrics and statistics}
 
@@ -314,7 +314,7 @@ The FPR@95 of the previous sections uses a threshold recalibrated on the quantiz
 \label{fig:scatter}
 \end{figure}
 
-The threshold can be recalibrated on the device without labels. When the stream of field images contains few unknown species ($\pi=1\%$), the 5\% quantile of the stream reached a TPR of $94.8\pm0.3\%$ for a 95\% target. The cost grows with $\pi$: with 20\% of unknown images the same quantile accepted 98.6\% of the known images and 79\% of the unknown ones, because the unknown images pull the quantile down. The quantile of the known component of a Gaussian mixture undershot the target (73 to 88\% TPR), and the density minimum between the components was unreliable (TPR from 20 to 96\%), because the scores of known and unknown species overlap too much for a clear valley to form. A practical procedure is therefore to recalibrate with the stream quantile during the first days of use in a region where most trees belong to known species.
+The threshold can be recalibrated on the device without labels. When the stream of field images contains few unknown species ($\pi=1\%$), the 5\% quantile of the stream reached a TPR of $94.8\pm0.3\%$ for a 95\% target. The cost grows with $\pi$: with 20\% of unknown images the same quantile accepted 98.6\% of the known images and 79\% of the unknown ones, because the unknown images pull the quantile down. A practical procedure is therefore to recalibrate with the stream quantile during the first days of use in a region where most trees belong to known species.
 
 \subsection{Cost on a Raspberry Pi 5}
 \label{sec:res-rpi}
