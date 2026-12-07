@@ -222,7 +222,7 @@ We report the closed-set accuracy on known species and the FPR@95, the fraction 
 
 \subsection{Measurements on the device}
 
-Latency and memory were measured on a Raspberry Pi 5 (quad-core Cortex-A76, \todo{RAM}, Raspberry Pi OS 64-bit) with PyTorch 2.15 and the QNNPACK backend. The models of split 0 of BarkNet were exported to TorchScript on a server, and each was loaded in a separate process on the device. We report the median of 50 runs, after 10 warm-up runs, of the time to classify one photograph (a batch of 12 patches), with 1 and 4 threads, and the increase in resident memory caused by loading and running the model. A pause of 20 seconds between models kept the processor temperature below 67\,$^{\circ}$C, well below the point at which the board reduces its clock.
+Latency and memory were measured on a Raspberry Pi 5 (quad-core Cortex-A76, 8\,GB of RAM, Raspberry Pi OS 64-bit) with PyTorch 2.15 and the QNNPACK backend. The models of split 0 of BarkNet were exported to TorchScript on a server, and each was loaded in a separate process on the device. We report the median of 50 runs, after 10 warm-up runs, of the time to classify one photograph (a batch of 12 patches), with 1 and 4 threads, and the increase in resident memory caused by loading and running the model. A pause of 20 seconds between models kept the processor temperature below 67\,$^{\circ}$C, well below the point at which the board reduces its clock.
 
 \section{Results}
 \label{sec:results}
