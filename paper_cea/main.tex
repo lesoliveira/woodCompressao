@@ -1,0 +1,286 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+
+% Notas de rascunho (remover antes da submissao)
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\journal{Computers and Electronics in Agriculture}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Do quantized tree species classifiers still know what they do not know? Unknown-species detection with INT8 models on low-cost field devices}
+
+\author{\todo{authors and affiliations}}
+
+\begin{abstract}
+Image-based tree species identification is moving from the laboratory to the field, where models must run on smartphones or single-board computers and must also flag species that were not in the training set. INT8 quantization is the standard way to run these models on ARM processors, and it is almost always validated by closed-set accuracy alone. We show that this practice can hide a severe loss of the ability to reject unknown species. We evaluated five compact convolutional networks, five post-hoc unknown-species detectors and ten random splits of the species into known and unknown, on four datasets: macroscopic and microscopic wood images and two bark datasets photographed in the field with smartphones (16 Amazonian and 20 North American species). With the default post-training quantization of PyTorch for ARM, every depthwise-separable network accepted more unknown species as known, by up to 73 percentage points (pp) of the false positive rate at 95\% true positive rate, often with less than one point of accuracy loss. Ablations revealed two distinct causes. In MobileNetV2, MobileNetV3 and EfficientNet-Lite0, the damage comes from per-tensor weight quantization and is removed by per-channel weights. In MobileNetV4 it comes from the activations, is concentrated in a single stage of the network, and is not removed by per-channel weights (up to +20\,pp remained). Keeping that stage in floating point removed the damage, and we propose a label-free rule that finds the parts to protect from the feature distortion measured on unlabeled images. The rule found the same stage in 39 of 40 trained models and brought all of them to within 0.6\,pp of the full-precision detection rate. On a Raspberry Pi 5, the protected MobileNetV4 classified a 12-patch photograph in 82\,ms, 2.6 times faster than the full-precision model. We also show that the rejection threshold calibrated on the full-precision model is no longer valid after quantization, and that it can be recalibrated on the device from unlabeled field images.
+\end{abstract}
+
+\begin{keyword}
+tree species identification \sep bark images \sep wood identification \sep open-set recognition \sep quantization \sep edge computing
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+\label{sec:intro}
+
+Knowing the species of a tree is the starting point of forest inventories, sustainable forest management plans and the control of the timber trade. In tropical forests, where hundreds of species are harvested and many are protected, identification in the field still depends on experienced parabotanists, and errors propagate to inventories, management plans and transport documents \citep{gama2025bark}. Image-based recognition has reached high accuracy on wood cross-sections \citep{martins2013database,paula2014forest,ravindran2018meliaceae} and on bark photographs \citep{carpentier2018barknet,gama2025bark}, and portable systems have been built around it \citep{ravindran2020xylotron}. The natural next step is a tool that runs on the phone or on a small computer carried by the field team, without connectivity.
+
+Two requirements follow from this scenario. First, the model must work in an \emph{open world}. No training set covers all the species that a field team may find, and a closed-set classifier always answers with one of the species it knows. The most harmful error of such a tool is to classify an unknown, possibly protected, species with confidence as a common one. The model must therefore score how familiar each image is and reject images of species it was not trained on \citep{scheirer2013open,bendale2015open,vaze2022open}. Second, the model must fit the device. Eight-bit integer (INT8) quantization is the standard way to achieve this: it reduces the model about four times and speeds up inference several times on ARM processors \citep{jacob2018quantization,krishnamoorthi2018quantizing}.
+
+Quantized models are almost always validated by their closed-set accuracy. This paper asks whether a quantized model that preserves accuracy also preserves its ability to recognize what it does not know. Recent studies on large vision-language models and vision transformers found that quantization affects out-of-distribution (OOD) detection, sometimes for the better, and that the effect largely follows the change in accuracy \citep{bouguerra2025less,kuang2026vit}. Much less is known about the compact convolutional networks that run on phones and single-board computers, and nothing is known for tree species identification.
+
+We answer this question with a controlled study on four datasets, two of wood and two of bark photographed in the field, five compact networks and five unknown-species detectors. Our contributions are:
+\begin{enumerate}
+\item We show that the default INT8 post-training quantization of PyTorch for ARM degrades unknown-species detection in all four depthwise-separable networks we tested, on all four datasets, often while closed-set accuracy changes by less than one point (Section~\ref{sec:res-main}).
+\item We identify two distinct failure modes. In older mobile networks the damage comes from per-tensor weights and is removed by per-channel weights. In MobileNetV4 \citep{qin2024mobilenetv4} it comes from the activations of a single stage, and per-channel weights do not remove it (Sections~\ref{sec:res-mech} and~\ref{sec:res-v4}).
+\item We propose a label-free rule that decides which parts of the network to keep in floating point, from the distortion of the features on unlabeled images. On MobileNetV4 it found the critical stage without any knowledge of the architecture and restored detection on all datasets (Section~\ref{sec:res-rule}).
+\item We show that the rejection threshold calibrated on the full-precision model must be recalibrated after quantization, and that a simple quantile of unlabeled field images does it when unknown species are rare (Section~\ref{sec:res-thr}).
+\item We measure the cost of these models on a Raspberry Pi 5 (Section~\ref{sec:res-rpi}) and derive practical recommendations for deploying open-set species classifiers on field devices (Section~\ref{sec:discussion}).
+\end{enumerate}
+Code, splits and all per-split results are publicly available.\footnote{\url{https://github.com/lesoliveira/woodCompressao}} \todo{Cite the IJCNN 2027 paper if accepted and state what is new here.}
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Species identification from wood and bark images} Macroscopic and microscopic images of wood cross-sections support identification from texture descriptors to deep networks \citep{martins2013database,paula2014forest,hafemann2014forest,ravindran2018meliaceae}, and the XyloTron showed that a field-deployable macroscopic system is feasible \citep{ravindran2020xylotron}. Bark is attractive for standing trees, because it can be photographed at breast height when leaves and flowers are out of reach. \citet{carpentier2018barknet} released BarkNet, with more than 23,000 smartphone photographs of 23 North American species, and \citet{gama2025bark} built a dataset of 16 commercial Amazonian species from three management units, reaching 95\% accuracy. All these works evaluate the closed-set accuracy of full-precision models.
+
+\paragraph{Open-set recognition and OOD detection} Open-set recognition asks a classifier to reject inputs of classes not seen in training \citep{scheirer2013open,bendale2015open}. A good closed-set classifier combined with a post-hoc score is a strong baseline \citep{vaze2022open}. Post-hoc scores are computed from the logits, as the maximum softmax probability (MSP) \citep{hendrycks2017baseline}, the maximum logit \citep{hendrycks2022scaling} and the energy \citep{liu2020energy}, or from the features, as the Mahalanobis distance \citep{lee2018simple} and the distance to the $k$-th nearest training sample \citep{sun2022knn}. They need no retraining and are cheap enough to run on the device.
+
+\paragraph{Quantization and its side effects} Integer-only inference \citep{jacob2018quantization} is the basis of the quantization tools of the main frameworks. Weights can share one scale per tensor or receive one scale per output channel. Per-tensor weights are known to hurt the accuracy of MobileNets, because the ranges of depthwise filters differ widely \citep{krishnamoorthi2018quantizing,nagel2019dfq,nagel2021white}. Activations are usually quantized per tensor, and a few channels with very large values can force a coarse step on all the others. This problem was studied mostly in transformers, where it motivated mixed-precision decompositions and the transfer of activation ranges to the weights \citep{bondarenko2021understanding,dettmers2022llmint8,xiao2023smoothquant}. Mixed-precision methods choose the bit width of each layer from a sensitivity measure \citep{dong2019hawq}. Compression can also change model behavior in ways that average accuracy does not reveal \citep{hooker2019forget}, and it can either hurt or improve OOD robustness \citep{diffenderfer2021winning}. For OOD detection, quantization of CLIP-like models was found to be often harmless, with OOD performance coupled to accuracy \citep{bouguerra2025less}, while low-bit vision transformers lose OOD performance \citep{kuang2026vit}. Our study differs from these works in four ways: it targets the compact CNNs used on field devices, it shows open-set failures \emph{without} a matching loss of accuracy, it identifies a new failure mode in a recent mobile architecture, and it proposes and validates a label-free fix.
+
+\section{Materials}
+\label{sec:materials}
+
+\input{tables/datasets}
+
+\subsection{Datasets}
+
+Table~\ref{tab:datasets} summarizes the four datasets. \emph{Macro} \citep{paula2014forest} contains 2,942 macroscopic images of the cross-section of 41 species, acquired in the laboratory at $3264\times2448$ pixels. \emph{Micro} \citep{martins2013database} contains 2,240 microscopic images of 112 species (37 softwoods and 75 hardwoods) at $1024\times768$ pixels. In Micro, a phase-correlation check found duplicates and overlapping fields of view, so overlapping images are grouped and always assigned to the same partition.
+
+The two bark datasets were photographed in the field with consumer devices. \emph{AmzBark} \citep{gama2025bark} contains 2,803 photographs of 16 commercial Amazonian species, ten trees per species, taken in three sustainable forest management units in the state of Mato Grosso, Brazil, with a Canon camera and an iPhone 11. \emph{BarkNet} \citep{carpentier2018barknet} contains photographs of North American species taken with several smartphones and a compact camera. We excluded three species with few trees, kept at most ten images per tree, and obtained 9,692 images of 999 trees of 20 species. In both bark datasets all images of a tree are assigned to the same partition, so that a model is never tested on a tree it saw in training. The orientation stored in the EXIF metadata of the phone photographs is applied before processing.
+
+\subsection{Open-set protocol}
+
+For each of ten random splits, half of the species are drawn as \emph{known} and the others as \emph{unknown}. The images (wood) or trees (bark) of known species are divided into training, validation and test sets in the proportion 60/20/20. Unknown species appear only at test time. Table~\ref{tab:datasets} gives the size of the test sets. All comparisons between a model and its quantized versions are paired: same split, same training run and same test images.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Models and training}
+
+We used five networks pretrained on ImageNet. MobileNetV2 \citep{sandler2018mobilenetv2}, MobileNetV3-Large \citep{howard2019searching}, EfficientNet-Lite0 \citep{tan2019efficientnet} and MobileNetV4-Conv-Small \citep{qin2024mobilenetv4} are built from depthwise-separable convolutions and are typical edge models. ResNet-18 \citep{he2016deep} uses only standard convolutions and serves as a reference. Images are resized to a shorter side of 672 pixels (Macro) or 768 pixels (the others). Training uses random $224\times224$ crops and keeps the epoch with the best validation accuracy. At test time an image is represented by a grid of up to 12 non-overlapping $224\times224$ patches, and logits and features are averaged over the patches.
+
+The first four networks were fine-tuned with stochastic gradient descent for 15 epochs. MobileNetV4 reached clearly lower accuracy with this recipe (for example 97.9\% against 99.2\% on Macro, with an FPR@95 of 54.6\% against 29.5\%). After a short recipe search on two splits of Macro, it was trained with AdamW \citep{loshchilov2019adamw} (learning rate $10^{-3}$, weight decay 0.05) for 30 epochs, which brought its accuracy to the level of the other networks. We return to this choice in Section~\ref{sec:discussion}, because the recipe changed how the model reacts to quantization.
+
+\subsection{Unknown-species detection}
+
+Each detector assigns a score $s(x)$ to a test image $x$, higher for images that look like known species, and the image is accepted as known when $s(x)\ge t$. Let $z(x)\in\mathbb{R}^K$ be the logits over the $K$ known species and $f(x)$ the penultimate feature vector, both averaged over the patches. We used five scores:
+\begin{align}
+s_{\text{MSP}}(x) &= \max_k \frac{e^{z_k}}{\sum_j e^{z_j}}, &
+s_{\text{MaxLogit}}(x) &= \max_k z_k, &
+s_{\text{Energy}}(x) &= \log \sum_k e^{z_k},
+\end{align}
+the negative distance between the L2-normalized feature and its $k$-th nearest normalized training feature ($k=5$, kNN) \citep{sun2022knn}, and the negative minimum Mahalanobis distance to the class means with a shared covariance estimated by Ledoit-Wolf shrinkage \citep{lee2018simple,ledoit2004well}. The feature-based detectors are fit on the training features of the model being evaluated, so the INT8 model uses its own features. The tables report Energy and kNN as representatives of the logit-based and feature-based families. Results for all five detectors are in the repository.
+
+\subsection{Quantization}
+
+All models are quantized with PyTorch \citep{paszke2019pytorch} and run with the INT8 kernels of the QNNPACK backend, which PyTorch uses on ARM processors such as those of phones and Raspberry Pi boards. The torchvision networks are quantized in eager mode, and EfficientNet-Lite0 and MobileNetV4, which come from the timm library \citep{wightman2019timm}, in FX graph mode. Batch normalization is folded into the preceding convolution, and ReLU6 is replaced by ReLU before fine-tuning in EfficientNet-Lite0, because QNNPACK cannot fuse ReLU6. A real value $r$ is represented as $r \approx S\,(q-Z)$, where $q$ is an 8-bit integer, $S$ a scale and $Z$ a zero point. With a per-tensor scale, all channels of a layer share the step $S$ dictated by the largest values in the tensor. Channels with small values then use few of the 256 levels.
+
+The \emph{default} post-training quantization (PTQ) uses the default QNNPACK configuration: symmetric INT8 weights with one scale per tensor, and activations with one scale per tensor calibrated with a histogram observer on 100 training images. The \emph{per-channel} variant gives one scale to each output channel of the weights and changes nothing else. Activations are always quantized per tensor, because QNNPACK does not support per-channel activations. We also evaluated quantization-aware training (QAT), starting from the FP32 model and fine-tuning it for three epochs with simulated quantization, against a control fine-tuned for the same three epochs without quantization.
+
+\subsection{Diagnosis: weights, activations and network stages}
+
+To separate the two sources of error, we simulate quantization in a model whose other parts stay in FP32. \emph{Weights only} quantizes and dequantizes the folded weights (per tensor or per channel) and keeps the activations in floating point. \emph{Activations only} inserts at every activation quantization point of the INT8 model the scale and zero point calibrated for it, and keeps the weights in floating point. For MobileNetV4 we further restricted the activation quantization to one stage at a time: the stem, each of the five stages of blocks, and the head. Finally, we built real INT8 models in which selected parts of the network run in FP32. In FX mode, a part kept in floating point receives dequantized inputs, and its output is quantized again by the next quantized layer. A tensor therefore stays in floating point only if the layer that produces it and all layers that consume it are in FP32.
+
+\subsection{Label-free selection of the parts kept in floating point}
+\label{sec:rule}
+
+The diagnosis requires labels and knowledge of the architecture. For deployment we propose a rule that needs neither (Algorithm~\ref{alg:rule}). Its signal is the distortion of the penultimate features on a small set $U$ of unlabeled images,
+\begin{equation}
+D(\tilde M) = \frac{1}{|U|}\sum_{x\in U}\Big(1-\cos\big(f_{M}(x), f_{\tilde M}(x)\big)\Big),
+\label{eq:distortion}
+\end{equation}
+where $f_M$ and $f_{\tilde M}$ are the features of the FP32 model and of a quantized version. The penultimate features feed both families of detectors, directly in kNN and Mahalanobis and through the classifier in the logit-based scores. The network is divided into units: the stem, each block and the head. The sensitivity of each unit is the distortion when only the activations produced in that unit are quantized. Units are then protected in decreasing order of sensitivity, each together with the unit that follows it, so that the tensor leaving the protected unit stays in floating point. After each step a real INT8 model with per-channel weights is built and its distortion measured. The rule returns the first model with $D\le\tau$. We used 64 training images not used for calibration as $U$ (their labels are ignored), at most six protection steps, and report the results for $\tau=0.02$. The threshold was not tuned on the test sets: all steps were evaluated, and the effect of $\tau$ is shown in Fig.~\ref{fig:rule}.
+
+\begin{algorithm}[!htbp]
+\caption{Label-free selection of the units kept in FP32}
+\label{alg:rule}
+\KwIn{FP32 model $M$ with units $u_1,\dots,u_n$ in execution order, calibration images $C$, unlabeled images $U$, tolerance $\tau$, maximum number of steps $T$}
+\KwOut{INT8 model with some units in FP32}
+Calibrate the activation ranges of $M$ on $C$\;
+\For{$i\leftarrow 1$ \KwTo $n$}{
+  $d_i \leftarrow D(M \text{ with only the activations produced in } u_i \text{ quantized})$ \tcp*{Eq.~\ref{eq:distortion}}
+}
+$P\leftarrow\emptyset$\;
+$\tilde M\leftarrow$ INT8 model with per-channel weights\;
+\For{$u_i$ in decreasing order of $d_i$}{
+  \lIf{$D(\tilde M)\le\tau$ \textbf{or} $T$ steps were taken}{\textbf{break}}
+  $P\leftarrow P\cup\{u_i,u_{i+1}\}$\;
+  $\tilde M\leftarrow$ INT8 model with per-channel weights and the units in $P$ in FP32\;
+}
+\Return{$\tilde M$}
+\end{algorithm}
+
+\subsection{Rejection threshold in the field}
+
+In practice the rejection threshold is calibrated once, for example to accept 95\% of the known images of a calibration set, and then shipped with the model. We measured what happens when the threshold calibrated on the FP32 model is used unchanged on the INT8 model, and compared it with three recalibrations that need no labels: the quantile of a stream of unlabeled field images, as if all were known (\emph{pool}), the quantile of the known component of a two-component Gaussian mixture fit to that stream, and the density minimum between the two components of the mixture \todo{cite Viotto et al. 2026, arXiv:2607.05329}. The known test images of each split were divided into a calibration half and an evaluation half, and the unlabeled stream contained a fraction $\pi\in\{1, 5, 20, 50\}\%$ of unknown images. This analysis used the scores saved for the first four networks.
+
+\subsection{Metrics and statistics}
+
+We report the closed-set accuracy on known species and the FPR@95, the fraction of unknown images accepted as known when the threshold accepts 95\% of the known test images. FPR@95 is the operational quantity of interest: the rate of unknown species that the tool would accept. We also report FPR at other true positive rates (TPR) and the area under the ROC curve (AUROC). Differences between a quantized model and its FP32 reference are computed per split, and their significance is assessed with a paired Wilcoxon signed-rank test \citep{wilcoxon1945individual} over the ten splits.
+
+\subsection{Measurements on the device}
+
+Latency and memory were measured on a Raspberry Pi 5 (quad-core Cortex-A76, \todo{RAM}, Raspberry Pi OS 64-bit) with PyTorch 2.15 and the QNNPACK backend. The models of split 0 of BarkNet were exported to TorchScript on a server, and each was loaded in a separate process on the device. We report the median of 50 runs, after 10 warm-up runs, of the time to classify one photograph (a batch of 12 patches), with 1 and 4 threads, and the increase in resident memory caused by loading and running the model. A pause of 20 seconds between models kept the processor temperature below 67\,$^{\circ}$C, well below the point at which the board reduces its clock.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Accuracy hides the loss of unknown-species detection}
+\label{sec:res-main}
+
+\input{tables/main}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/deltas.pdf}
+\caption{Paired $\Delta$FPR@95 of the INT8 models against FP32, Energy detector (mean $\pm$ standard error over ten splits). Filled: per-tensor weights (PyTorch default for ARM). Open: per-channel weights.}
+\label{fig:deltas}
+\end{figure*}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:deltas} summarize the main result. With the default per-tensor weights, quantization increased the FPR@95 of every depthwise-separable network on every dataset. On the wood datasets, MobileNetV3 accepted 7.4\,pp more unknown images on both Macro and Micro, in 10 of 10 splits, while losing 0.8 and 0.3\,pp of accuracy. EfficientNet-Lite0 on Micro is the clearest case of hidden damage: accuracy dropped by 0.7\,pp (not significant) while the rate of accepted unknown species more than doubled, from 11.0\% to 23.1\%. A model validated by accuracy alone would be approved. MobileNetV2 was the least affected (+2 to +3\,pp), and ResNet-18 showed no significant change on any dataset.
+
+The bark datasets are harder in FP32, with an FPR@95 of 62 to 71\% against 8 to 30\% for wood. Fine bark textures of different species are similar, and a bark photograph shows only part of the trunk. Quantization still added a large and significant increase: +12.7 and +9.5\,pp for MobileNetV3, and +14.5 and +12.1\,pp for EfficientNet-Lite0 on AmzBark and BarkNet. On these datasets the per-tensor models of EfficientNet-Lite0 also lost a large part of their accuracy (26.5 and 18.5\,pp), so the loss would be visible. MobileNetV4 was by far the most affected network on all four datasets, with FPR@95 increases of 20 to 73\,pp and accuracy losses of 19 to 68\,pp.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figs/tpr_sweep.pdf}
+\caption{Paired $\Delta$FPR of the per-tensor (solid) and per-channel (dashed) INT8 models as a function of the TPR of the operating point, Energy detector, wood datasets (mean $\pm$ standard error over ten splits).}
+\label{fig:tpr}
+\end{figure}
+
+The choice of 95\% TPR does not drive these conclusions. Fig.~\ref{fig:tpr} repeats the comparison at operating points between 80 and 99\% TPR on the wood datasets. The degradation appears at every operating point and is largest at 99\% TPR in four of the six settings, which is the strict regime a field tool would use to avoid rejecting known species (+15.6 and +14.8\,pp for MobileNetV3). On BarkNet, where the FPR of the FP32 model is already high at 99\% TPR, the largest differences appear between 80 and 95\% TPR. AUROC, a threshold-free summary, hides most of the problem: on Micro it drops by only 1.4 to 2.6\,pp for the networks whose FPR@95 doubles.
+
+Logit-based detectors suffered the most. kNN and Mahalanobis also degraded under per-tensor quantization, but less than Energy in almost every case, and Mahalanobis was the most stable detector in most diagnostic experiments.
+
+\subsection{Two failure modes: weights and activations}
+\label{sec:res-mech}
+
+\input{tables/mechanism}
+
+Per-channel weights removed most of the damage in MobileNetV2, MobileNetV3 and EfficientNet-Lite0 (Table~\ref{tab:main}, open markers in Fig.~\ref{fig:deltas}). Their FPR@95 increase fell to at most 3.7\,pp with Energy and to at most 3.5\,pp with kNN, accuracy returned to the FP32 level, and many differences were no longer significant. MobileNetV4 is the exception. With per-channel weights it still accepted 20.4\,pp more unknown images on Macro, 8.5\,pp more on AmzBark and 19.5\,pp more on BarkNet, and on BarkNet its accuracy still dropped by 48\,pp.
+
+Table~\ref{tab:mechanism} explains the difference. In MobileNetV3 and EfficientNet-Lite0, quantizing only the weights per tensor reproduces most of the damage, while quantizing only the activations costs at most 2.2\,pp. The problem is the weights: per-tensor scales are dictated by the largest filters, and depthwise filters, whose outputs depend on a single channel, have very uneven ranges \citep{krishnamoorthi2018quantizing,nagel2019dfq}. In MobileNetV4 the picture is reversed. Quantizing only the weights per channel costs nothing (+0.2\,pp on BarkNet), while quantizing only the activations reproduces the whole damage (+19.0\,pp and $-39.3$\,pp of accuracy on BarkNet). Per-channel weights cannot help, because the error is in the activations, which QNNPACK quantizes per tensor.
+
+\subsection{The activation failure of MobileNetV4 is concentrated in one stage}
+\label{sec:res-v4}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/stages.pdf}
+\caption{MobileNetV4: paired $\Delta$FPR@95 (Energy) when only the activations of one part of the network are quantized and everything else stays in FP32 (mean $\pm$ standard error, splits 0 to 4). Dashed line: all activations quantized.}
+\label{fig:stages}
+\end{figure*}
+
+Fig.~\ref{fig:stages} quantizes the activations of one part of MobileNetV4 at a time. On both Macro and BarkNet, the third stage alone reproduces almost the whole activation damage (+14.7 of +15.4\,pp on Macro and +19.8 of +20.3\,pp on BarkNet), and no other part contributes more than 0.8\,pp. Measured on the calibration images of BarkNet, the outputs of the last blocks of this stage reach values of about 2,400, and in the worst quantization points of the stage the median channel uses only 11 to 15 of the 256 levels. In MobileNetV3, the median channel of the median quantization point uses about 98 levels. The largest ratio between the strongest and the median channel was found in the head, after global pooling, but quantizing the head alone was harmless. The critical stage lies in the middle of the network, so its error propagates through everything that follows.
+
+\input{tables/fix}
+
+Table~\ref{tab:fix} confirms the diagnosis with real INT8 models. Keeping the third stage in FP32 removed the damage on Micro and AmzBark and reduced it from 20.4 to 6.9\,pp on Macro, but it did not help on BarkNet. The reason is the boundary of the protected region. The output of the stage, which contains the extreme values, is quantized again at the input of the next stage. Keeping also the first block of the fourth stage in FP32, which reduces the range of the tensor to about 58, removed the damage on Macro, Micro and AmzBark (+0.1, $-0.4$ and +0.1\,pp) for 1.1\,MB more than the INT8 model. On BarkNet the increase fell from 19.5 to 5.5\,pp, and the remaining loss came from a single split, whose model had activation ranges about three times larger than the others throughout the fourth stage and the head.
+
+\subsection{Label-free selection of the protected parts}
+\label{sec:res-rule}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{figs/rule.pdf}
+\caption{Feature distortion on unlabeled images (Eq.~\ref{eq:distortion}) against the paired $\Delta$FPR@95 (Energy) for every step of the selection rule, every split and every dataset. Circles: MobileNetV4. Triangles: EfficientNet-Lite0.}
+\label{fig:rule}
+\end{figure}
+
+The selection rule (Algorithm~\ref{alg:rule}) reached the same diagnosis without labels. In its first step it protected the last block of the third stage and the first block of the fourth stage in 39 of the 40 MobileNetV4 models, and the head in the remaining one, which was the anomalous split of BarkNet. With $\tau=0.02$ it restored detection on all datasets (last row of Table~\ref{tab:fix}): the FPR@95 differences were +0.1, $-0.3$, +0.6 and $-0.5$\,pp on Macro, Micro, AmzBark and BarkNet, and the worst split lost 1.4\,pp of accuracy. On the wood datasets the protected model was smaller than the manual solution (3.3 to 3.4\,MB against 3.8\,MB). On BarkNet the rule also protected the head in most splits, which is the largest layer of MobileNetV4, and the model grew to 6.4\,MB. It also repaired the anomalous split, whose accuracy rose from 21.6 to 93.5\%. Replacing the FP32 head by dynamic quantization, which keeps INT8 weights and produces floating-point outputs, did not work, because the input of the head is also quantized and also has extreme values in some splits.
+
+Fig.~\ref{fig:rule} shows why a single tolerance works. Large distortions (above about 0.05) come with large losses, and below 0.02 almost all models are within a few points of FP32. The relation is not tight (Spearman $\rho=0.47$ over all steps), so $\tau$ is a conservative safety margin rather than a predictor of the exact loss.
+
+For EfficientNet-Lite0, whose per-channel model already loses little, the rule behaved differently on the two bark datasets. On BarkNet it reduced the FPR@95 increase from 2.9 to 1.6\,pp at a cost of 1.3\,MB. On AmzBark it spent 1.2\,MB without benefit (+1.7 against +1.2\,pp). The INT8 distortion of the networks that do not need protection (0.03 to 0.08 for EfficientNet-Lite0 and MobileNetV3) overlaps with the low end of MobileNetV4 (0.04 on Micro), so the rule can spend memory on a network that is already acceptable. It is most useful as a check: a large distortion after per-channel quantization signals a model that must not be deployed as it is.
+
+\subsection{The FP32 threshold is not valid after quantization}
+\label{sec:res-thr}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/threshold.pdf}
+\caption{TPR of known species obtained on the INT8 models with the threshold calibrated on the FP32 model for 95\% TPR (dashed line), Energy detector, mean over ten splits. Dark: per-tensor weights. Light: per-channel weights.}
+\label{fig:threshold}
+\end{figure*}
+
+The FPR@95 of the previous sections uses a threshold recalibrated on the quantized model. In the field, a threshold calibrated on the FP32 model may be shipped with the quantized one. Fig.~\ref{fig:threshold} shows that this is not safe. With per-tensor weights, the threshold targeted at 95\% TPR accepted only 82.7\% (MobileNetV3) and 68.1\% (EfficientNet-Lite0) of the known images on Macro, and 52.7\% for EfficientNet-Lite0 on AmzBark. The tool would then reject many trees of species it knows. Quantization lowers the scores of known images more than those of unknown ones (Fig.~\ref{fig:scatter}), so the threshold of the FP32 model becomes too strict. Per-channel weights reduce the shift, but the TPR still ranged from 87.8 to 94.6\%.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figs/mechanism_scatter.pdf}
+\caption{Energy score of each test image for the FP32 and the per-tensor INT8 MobileNetV3 (Macro, one split). Dashed lines: thresholds at 95\% TPR. Known images (blue) fall below the diagonal, unknown images (orange) stay close to it, and the threshold moves down.}
+\label{fig:scatter}
+\end{figure}
+
+The threshold can be recalibrated on the device without labels. When the stream of field images contains few unknown species ($\pi=1\%$), the 5\% quantile of the stream reached a TPR of $94.8\pm0.3\%$ for a 95\% target. The cost grows with $\pi$: with 20\% of unknown images the same quantile accepted 98.6\% of the known images and 79\% of the unknown ones, because the unknown images pull the quantile down. The quantile of the known component of a Gaussian mixture undershot the target (73 to 88\% TPR), and the density minimum between the components was unreliable (TPR from 20 to 96\%), because the scores of known and unknown species overlap too much for a clear valley to form. A practical procedure is therefore to recalibrate with the stream quantile during the first days of use in a region where most trees belong to known species.
+
+\subsection{Cost on a Raspberry Pi 5}
+\label{sec:res-rpi}
+
+\input{tables/rpi}
+
+Table~\ref{tab:rpi} gives the cost on the device. With four threads, the INT8 models classified a photograph in 78 to 166\,ms, 2.8 to 5.0 times faster than the best FP32 configuration of each network, and used 1.7 to 2.8 times less memory. In this PyTorch build, the FP32 models did not benefit from multiple threads. Their best time was obtained with one thread, and we used that time as the reference, which is the fairest comparison available within one framework. Per-channel weights cost 0.1 to 0.4\,MB and no measurable time. The protected MobileNetV4 cost 5 to 13\% more time than the plain INT8 model (82 and 88 against 78\,ms) and remained 2.5 to 2.6 times faster than FP32. ResNet-18 gained almost nothing from INT8 on this device (1.1 times), which reinforces the choice of mobile architectures for field use. All the models fit easily in the memory of the board, and the fastest protected model classifies a photograph in less than a tenth of a second.
+
+\subsection{Quantization-aware training}
+\label{sec:res-qat}
+
+QAT did not improve on per-channel PTQ for MobileNetV3 and MobileNetV2 on the wood datasets. With per-tensor weights, QAT still increased the FPR@95 of MobileNetV3 by 5.1\,pp on Macro, in 10 of 10 splits, although its accuracy equaled that of the control. With per-channel weights the increase fell to 2.7\,pp, close to per-channel PTQ (2.0\,pp). Since PTQ needs no retraining, per-channel PTQ is the practical choice for these networks. \todo{QAT for MobileNetV4, if a reviewer asks: does it learn activation ranges that avoid the third-stage problem?}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Validating a compressed open-set model} Closed-set accuracy, and even AUROC, is not a sufficient criterion to approve a quantized species classifier for field use. Every depthwise-separable network we tested accepted more unknown species after default quantization, and in several cases the loss was invisible in accuracy. The model must be validated with the metric that matters in the field, the rate of unknown species accepted at the operating point that will be used, and the rejection threshold must be recalibrated on the quantized model.
+
+\paragraph{Recommendations} From these results we derive four recommendations for open-set species classifiers on field devices. First, quantize weights per channel in every layer. This removes the weight failure mode at no measurable cost. Second, measure the feature distortion of Eq.~\ref{eq:distortion} after quantization, on unlabeled images. A large value signals the activation failure mode, and Algorithm~\ref{alg:rule} finds the parts to keep in floating point. Third, prefer feature-based detectors, and Mahalanobis in particular, which degraded the least in most of our experiments. Fourth, recalibrate the threshold on the device, from labeled images if available or from the quantile of unlabeled images in regions where unknown species are rare.
+
+\paragraph{The role of the training recipe} MobileNetV4 trained with the first recipe (SGD, 15 epochs) was much weaker in FP32, and its INT8 versions seemed to lose less, because there was less to lose. The stronger model trained with AdamW was also the more fragile one. Training choices that improve the FP32 model can create activation outliers that per-tensor quantization does not tolerate, which is a further reason to check each trained model after quantization instead of relying on results for the architecture.
+
+\paragraph{Limitations} The four datasets are public. The two bark datasets were photographed in the field with consumer devices, but a deployment study with new images collected by field teams with the target device remains to be done. All INT8 models used the QNNPACK backend of PyTorch, whose default is per-tensor weights. Other frameworks, such as TensorFlow Lite and ExecuTorch, quantize weights per channel by default, so the weight failure mode may not appear there, but they also quantize activations per tensor, and the activation failure mode should be checked. Latency was measured within PyTorch. Frameworks with faster FP32 kernels for ARM would reduce the speed-up of INT8, but not the relative cost of the protected parts, which compares INT8 with INT8. The threshold analysis covered the first four networks only. The selection rule was evaluated on MobileNetV4 and EfficientNet-Lite0, and its tolerance may need adjustment for other architectures. Finally, we studied 8-bit uniform quantization only. Lower bit widths and pruning remain to be evaluated.
+
+\section{Conclusions}
+\label{sec:conclusion}
+
+A quantized tree species classifier that keeps its accuracy does not necessarily keep its ability to say ``I do not know this species''. With the default INT8 configuration of PyTorch for ARM, every depthwise-separable network we tested, on wood and on bark images, accepted more unknown species, by up to 73\,pp at 95\% TPR. The damage has two causes. In older mobile networks it comes from per-tensor weights and per-channel weights remove it. In MobileNetV4 it comes from the activations of a single stage, and per-channel weights leave up to 20\,pp of it. A label-free rule based on the distortion of the features found that stage in 39 of 40 models and restored the detection rate at a cost of 0.6 to 3.7\,MB and about 5\% more time on a Raspberry Pi 5. Since the threshold of the full-precision model also loses its meaning after quantization, the ability of a field tool to reject unknown species must be measured and recalibrated after compression, not assumed.
+
+\section*{Funding}
+This work was supported by the National Council for Scientific and Technological Development (CNPq), Brazil, grants 401484/2025-4 and 303298/2022-7.
+
+\section*{CRediT authorship contribution statement}
+\todo{CRediT roles of each author.}
+
+\section*{Declaration of competing interest}
+\todo{The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.}
+
+\section*{Data availability}
+The code, the species splits and all per-split results are available at \url{https://github.com/lesoliveira/woodCompressao}. The Macro, Micro and BarkNet datasets are publicly available from their original sources \citep{paula2014forest,martins2013database,carpentier2018barknet}. \todo{Access conditions of AmzBark \citep{gama2025bark}.}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

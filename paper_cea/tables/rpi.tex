@@ -1,0 +1,35 @@
+\begin{table}[!htbp]
+\centering
+\caption{Cost on a Raspberry Pi 5 (PyTorch, QNNPACK). Time per photograph (12 patches of $224\times224$, median of 50 runs) with 1 and 4 threads. Speed-up: best FP32 time over the best time of the variant. Mem.: increase in resident memory when loading and running the model (MB). MobileNetV4 variants with FP32 parts are those of split 0 of BarkNet (block 4.0: first block of stage 4).}
+\label{tab:rpi}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+ & Variant & MB & 1 thr. (ms) & 4 thr. (ms) & Speed-up & Mem. \\
+\midrule
+MobileNetV2 & FP32 & 8.5 & 672 & 770 & 1.0$\times$ & 279 \\
+ & INT8, per-tensor & 2.6 & 495 & 134 & 5.0$\times$ & 97 \\
+ & INT8, per-channel & 2.9 & 496 & 134 & 5.0$\times$ & 99 \\
+\addlinespace
+MobileNetV3 & FP32 & 16.1 & 455 & 544 & 1.0$\times$ & 251 \\
+ & INT8, per-tensor & 4.6 & 414 & 115 & 4.0$\times$ & 98 \\
+ & INT8, per-channel & 4.9 & 415 & 115 & 4.0$\times$ & 102 \\
+\addlinespace
+EfficientNet-Lite0 & FP32 & 12.9 & 748 & 791 & 1.0$\times$ & 252 \\
+ & INT8, per-tensor & 3.5 & 625 & 166 & 4.5$\times$ & 93 \\
+ & INT8, per-channel & 3.9 & 625 & 166 & 4.5$\times$ & 94 \\
+ & INT8, automatic & 3.9 & 625 & 166 & 4.5$\times$ & 95 \\
+\addlinespace
+MobileNetV4 & FP32 & 9.5 & 247 & 216 & 1.0$\times$ & 120 \\
+ & INT8, per-tensor & 2.7 & 299 & 78 & 2.8$\times$ & 69 \\
+ & INT8, per-channel & 3.0 & 300 & 78 & 2.8$\times$ & 70 \\
+ & INT8 + stage 3, block 4.0 FP32 & 4.0 & 273 & 88 & 2.5$\times$ & 82 \\
+ & INT8, automatic & 7.1 & 282 & 82 & 2.6$\times$ & 86 \\
+\addlinespace
+ResNet-18 & FP32 & 42.7 & 742 & 676 & 1.0$\times$ & 237 \\
+ & INT8, per-tensor & 10.8 & 2521 & 640 & 1.1$\times$ & 136 \\
+ & INT8, per-channel & 10.9 & 2521 & 643 & 1.1$\times$ & 138 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,19 @@
+\begin{table*}[!htbp]
+\centering
+\caption{Protecting the activations of MobileNetV4 (block 4.0: first block of stage 4). Size: model size (MB, mean over splits, the FP32 model has 9.8\,MB). $\Delta$Acc and $\Delta$E: paired differences against FP32 (pp, ten splits, E = FPR@95 with Energy). $^{*}$: $p<0.05$.}
+\label{tab:fix}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l rrr rrr rrr rrr}
+\toprule
+ & \multicolumn{3}{c}{Macro} & \multicolumn{3}{c}{Micro} & \multicolumn{3}{c}{AmzBark} & \multicolumn{3}{c}{BarkNet} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+ & MB & $\Delta$Acc & $\Delta$E & MB & $\Delta$Acc & $\Delta$E & MB & $\Delta$Acc & $\Delta$E & MB & $\Delta$Acc & $\Delta$E \\
+\midrule
+Per-channel weights & 2.7 & -1.7$^{*}$ & +20.4$^{*}$ & 2.8 & -0.2 & +3.6$^{*}$ & 2.7 & -2.6$^{*}$ & +8.5$^{*}$ & 2.7 & -48.0$^{*}$ & +19.5$^{*}$ \\
++ stage 3 FP32 & 3.4 & -0.6 & +6.9 & 3.4 & -0.0 & -0.5$^{*}$ & 3.4 & -0.6$^{*}$ & +0.6 & 3.4 & -43.5$^{*}$ & +19.4$^{*}$ \\
++ stage 3, block 4.0 FP32 & 3.8 & +0.0 & +0.1 & 3.8 & +0.0 & -0.4$^{*}$ & 3.7 & -0.1 & +0.1 & 3.8 & -9.4 & +5.5 \\
+Automatic, $\tau=0.02$ & 3.4 & -0.0 & +0.1 & 3.3 & -0.0 & -0.3 & 4.6 & -0.5$^{*}$ & +0.6 & 6.4 & -0.0 & -0.5 \\
+\bottomrule
+\end{tabular}
+\end{table*}

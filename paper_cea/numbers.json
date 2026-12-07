@@ -1,0 +1,1003 @@
+{
+ "data/macro": {
+  "species": 41,
+  "images": 2942,
+  "trees": "--",
+  "known": 20,
+  "test_known": 286,
+  "test_unknown": 1508
+ },
+ "data/micro": {
+  "species": 112,
+  "images": 2240,
+  "trees": "--",
+  "known": 56,
+  "test_known": 222,
+  "test_unknown": 1120
+ },
+ "data/bark": {
+  "species": 16,
+  "images": 2803,
+  "trees": 160,
+  "known": 8,
+  "test_known": 282,
+  "test_unknown": 1390
+ },
+ "data/barknet": {
+  "species": 20,
+  "images": 9692,
+  "trees": 999,
+  "known": 10,
+  "test_known": 958,
+  "test_unknown": 4920
+ },
+ "main/macro/mobilenet_v2/ptq_int8": {
+  "dacc": -0.1429846564074766,
+  "denergy": 2.2128807559824817,
+  "dknn": 0.04689064170724496,
+  "p_energy": 0.048828125,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/macro/mobilenet_v2/ptq_int8_pc": {
+  "dacc": -0.10229287464426418,
+  "denergy": -0.26401201201358887,
+  "dknn": 0.23175877720061297,
+  "p_energy": 0.6953125,
+  "worse_energy": 4,
+  "n": 10
+ },
+ "main/macro/mobilenet_v2/fp32": {
+  "acc": 99.371105537495,
+  "fpr_energy": 20.24336939806383
+ },
+ "main/macro/mobilenet_v3_large/ptq_int8": {
+  "dacc": -0.79320053295034,
+  "denergy": 7.429380310668458,
+  "dknn": 2.805038746602923,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/macro/mobilenet_v3_large/ptq_int8_pc": {
+  "dacc": 0.03636363636363882,
+  "denergy": 1.9726494515744606,
+  "dknn": 0.05761474222107628,
+  "p_energy": 0.005859375,
+  "worse_energy": 9,
+  "n": 10
+ },
+ "main/macro/mobilenet_v3_large/fp32": {
+  "acc": 99.18821666836008,
+  "fpr_energy": 12.727675538684192
+ },
+ "main/macro/efficientnet_lite0/ptq_int8": {
+  "dacc": -7.520020520477152,
+  "denergy": 28.686716777615054,
+  "dknn": 12.01234543847644,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/macro/efficientnet_lite0/ptq_int8_pc": {
+  "dacc": 0.03957129526612535,
+  "denergy": 1.1681280763446558,
+  "dknn": 0.18625968802414244,
+  "p_energy": 0.02734375,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/macro/efficientnet_lite0/fp32": {
+  "acc": 99.18905594346408,
+  "fpr_energy": 13.59617197760003
+ },
+ "main/macro/mobilenetv4_conv_small/ptq_int8": {
+  "dacc": -22.079237226389523,
+  "denergy": 59.742055507528164,
+  "dknn": 22.03612208539151,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/macro/mobilenetv4_conv_small/ptq_int8_pc": {
+  "dacc": -1.6520423606540002,
+  "denergy": 20.359434459873096,
+  "dknn": 5.875204369576579,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/macro/mobilenetv4_conv_small/fp32": {
+  "acc": 99.20202694569882,
+  "fpr_energy": 29.539007644819105
+ },
+ "main/macro/resnet18/ptq_int8": {
+  "dacc": -0.1007993225940873,
+  "denergy": 0.7564721636141188,
+  "dknn": 0.0007730363059304246,
+  "p_energy": 0.322265625,
+  "worse_energy": 6,
+  "n": 10
+ },
+ "main/macro/resnet18/ptq_int8_pc": {
+  "dacc": 0.0,
+  "denergy": -0.13877580410226462,
+  "dknn": 0.09239885775989239,
+  "p_energy": 0.16015625,
+  "worse_energy": 3,
+  "n": 10
+ },
+ "main/macro/resnet18/fp32": {
+  "acc": 99.26311174136382,
+  "fpr_energy": 15.22332330538637
+ },
+ "main/micro/mobilenet_v2/ptq_int8": {
+  "dacc": -0.1803821758978741,
+  "denergy": 2.839285714285713,
+  "dknn": 2.151785714285715,
+  "p_energy": 0.005859375,
+  "worse_energy": 9,
+  "n": 10
+ },
+ "main/micro/mobilenet_v2/ptq_int8_pc": {
+  "dacc": -0.09009009009008695,
+  "denergy": -0.20535714285714485,
+  "dknn": 0.47321428571428453,
+  "p_energy": 0.8203125,
+  "worse_energy": 4,
+  "n": 10
+ },
+ "main/micro/mobilenet_v2/fp32": {
+  "acc": 99.23422316597575,
+  "fpr_energy": 8.437499999999998
+ },
+ "main/micro/mobilenet_v3_large/ptq_int8": {
+  "dacc": -0.31531531531531654,
+  "denergy": 7.383928571428571,
+  "dknn": 4.848214285714286,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/micro/mobilenet_v3_large/ptq_int8_pc": {
+  "dacc": 0.09009009009009472,
+  "denergy": 1.330357142857145,
+  "dknn": -0.48214285714285926,
+  "p_energy": 0.009765625,
+  "worse_energy": 9,
+  "n": 10
+ },
+ "main/micro/mobilenet_v3_large/fp32": {
+  "acc": 99.05404298579556,
+  "fpr_energy": 8.812499999999996
+ },
+ "main/micro/efficientnet_lite0/ptq_int8": {
+  "dacc": -0.7191047549791996,
+  "denergy": 12.098214285714288,
+  "dknn": 6.383928571428572,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/micro/efficientnet_lite0/ptq_int8_pc": {
+  "dacc": -0.27088732568185114,
+  "denergy": 0.7857142857142875,
+  "dknn": -0.6160714285714273,
+  "p_energy": 0.275390625,
+  "worse_energy": 6,
+  "n": 10
+ },
+ "main/micro/efficientnet_lite0/fp32": {
+  "acc": 98.7833576558314,
+  "fpr_energy": 10.973214285714281
+ },
+ "main/micro/mobilenetv4_conv_small/ptq_int8": {
+  "dacc": -19.300997969527977,
+  "denergy": 73.04464285714286,
+  "dknn": 24.72321428571429,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/micro/mobilenetv4_conv_small/ptq_int8_pc": {
+  "dacc": -0.17997818446249259,
+  "denergy": 3.6249999999999987,
+  "dknn": 2.1875000000000013,
+  "p_energy": 0.015625,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/micro/mobilenetv4_conv_small/fp32": {
+  "acc": 99.36935830111088,
+  "fpr_energy": 7.794642857142854
+ },
+ "main/micro/resnet18/ptq_int8": {
+  "dacc": -0.08988809437239786,
+  "denergy": -0.13392857142857187,
+  "dknn": -0.41071428571428586,
+  "p_energy": 0.65234375,
+  "worse_energy": 4,
+  "n": 10
+ },
+ "main/micro/resnet18/ptq_int8_pc": {
+  "dacc": -0.04422599391577631,
+  "denergy": 0.1696428571428578,
+  "dknn": -0.3303571428571416,
+  "p_energy": 0.2265625,
+  "worse_energy": 7,
+  "n": 10
+ },
+ "main/micro/resnet18/fp32": {
+  "acc": 98.91705668442569,
+  "fpr_energy": 9.696428571428568
+ },
+ "main/bark/mobilenet_v2/ptq_int8": {
+  "dacc": -0.4125805904715407,
+  "denergy": 1.9331238796745907,
+  "dknn": -0.5947683505815825,
+  "p_energy": 0.10546875,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/bark/mobilenet_v2/ptq_int8_pc": {
+  "dacc": -0.5319479775425862,
+  "denergy": 1.004498116154664,
+  "dknn": 0.7556541495293445,
+  "p_energy": 0.09765625,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/bark/mobilenet_v2/fp32": {
+  "acc": 91.82665032175773,
+  "fpr_energy": 65.23559319185611
+ },
+ "main/bark/mobilenet_v3_large/ptq_int8": {
+  "dacc": -5.655088481547859,
+  "denergy": 12.738459276057535,
+  "dknn": 7.178310413288365,
+  "p_energy": 0.00390625,
+  "worse_energy": 9,
+  "n": 10
+ },
+ "main/bark/mobilenet_v3_large/ptq_int8_pc": {
+  "dacc": -0.4614571107458298,
+  "denergy": 3.7158982667723692,
+  "dknn": 3.450029025385676,
+  "p_energy": 0.048828125,
+  "worse_energy": 7,
+  "n": 10
+ },
+ "main/bark/mobilenet_v3_large/fp32": {
+  "acc": 92.01676024750721,
+  "fpr_energy": 62.515807488287344
+ },
+ "main/bark/efficientnet_lite0/ptq_int8": {
+  "dacc": -26.498999466962413,
+  "denergy": 14.453908386320553,
+  "dknn": 4.258990351110932,
+  "p_energy": 0.009765625,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/bark/efficientnet_lite0/ptq_int8_pc": {
+  "dacc": -0.3170203938965743,
+  "denergy": 1.2405450015166295,
+  "dknn": 0.5164450738093374,
+  "p_energy": 0.16015625,
+  "worse_energy": 7,
+  "n": 10
+ },
+ "main/bark/efficientnet_lite0/fp32": {
+  "acc": 90.41665635591787,
+  "fpr_energy": 70.45721501365773
+ },
+ "main/bark/mobilenetv4_conv_small/ptq_int8": {
+  "dacc": -44.24571216978676,
+  "denergy": 27.882554655655678,
+  "dknn": 14.727916667081098,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/bark/mobilenetv4_conv_small/ptq_int8_pc": {
+  "dacc": -2.588349176574844,
+  "denergy": 8.54829176021985,
+  "dknn": 4.95600025785823,
+  "p_energy": 0.013671875,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/bark/mobilenetv4_conv_small/fp32": {
+  "acc": 90.55496227626486,
+  "fpr_energy": 64.71961085250496
+ },
+ "main/bark/resnet18/ptq_int8": {
+  "dacc": -0.6406379667602746,
+  "denergy": -0.28807526107552767,
+  "dknn": 0.7554682248092359,
+  "p_energy": 1.0,
+  "worse_energy": 5,
+  "n": 10
+ },
+ "main/bark/resnet18/ptq_int8_pc": {
+  "dacc": -0.22180955481379883,
+  "denergy": 0.39539629296346473,
+  "dknn": 0.9274624776023455,
+  "p_energy": 0.556640625,
+  "worse_energy": 5,
+  "n": 10
+ },
+ "main/bark/resnet18/fp32": {
+  "acc": 91.83683563123309,
+  "fpr_energy": 66.13352312421043
+ },
+ "main/barknet/mobilenet_v2/ptq_int8": {
+  "dacc": -1.3103508866869054,
+  "denergy": 2.5216672018121655,
+  "dknn": 1.0948381951709059,
+  "p_energy": 0.556640625,
+  "worse_energy": 6,
+  "n": 10
+ },
+ "main/barknet/mobilenet_v2/ptq_int8_pc": {
+  "dacc": 0.03629589794639454,
+  "denergy": 0.7582122263062935,
+  "dknn": 0.43992102357939544,
+  "p_energy": 0.16015625,
+  "worse_energy": 7,
+  "n": 10
+ },
+ "main/barknet/mobilenet_v2/fp32": {
+  "acc": 95.90464859709871,
+  "fpr_energy": 64.51119082523181
+ },
+ "main/barknet/mobilenet_v3_large/ptq_int8": {
+  "dacc": -1.9800844980383183,
+  "denergy": 9.542899653420406,
+  "dknn": 4.358803099134526,
+  "p_energy": 0.009765625,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/barknet/mobilenet_v3_large/ptq_int8_pc": {
+  "dacc": -0.41711859509190424,
+  "denergy": 2.0977200287987268,
+  "dknn": 2.083971769529751,
+  "p_energy": 0.10546875,
+  "worse_energy": 7,
+  "n": 10
+ },
+ "main/barknet/mobilenet_v3_large/fp32": {
+  "acc": 95.88975372798775,
+  "fpr_energy": 62.854624990454155
+ },
+ "main/barknet/efficientnet_lite0/ptq_int8": {
+  "dacc": -18.505637091827047,
+  "denergy": 12.143078617836775,
+  "dknn": 9.40822159562229,
+  "p_energy": 0.005859375,
+  "worse_energy": 9,
+  "n": 10
+ },
+ "main/barknet/efficientnet_lite0/ptq_int8_pc": {
+  "dacc": -1.918269200589521,
+  "denergy": 2.9419358789138075,
+  "dknn": 1.9784765995789386,
+  "p_energy": 0.037109375,
+  "worse_energy": 9,
+  "n": 10
+ },
+ "main/barknet/efficientnet_lite0/fp32": {
+  "acc": 95.02518790685744,
+  "fpr_energy": 67.31759399156655
+ },
+ "main/barknet/mobilenetv4_conv_small/ptq_int8": {
+  "dacc": -68.24522408979188,
+  "denergy": 19.98288412359566,
+  "dknn": 25.235201235845132,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/barknet/mobilenetv4_conv_small/ptq_int8_pc": {
+  "dacc": -48.00928672165296,
+  "denergy": 19.471985071362965,
+  "dknn": 21.745276925527822,
+  "p_energy": 0.001953125,
+  "worse_energy": 10,
+  "n": 10
+ },
+ "main/barknet/mobilenetv4_conv_small/fp32": {
+  "acc": 92.77587006961919,
+  "fpr_energy": 71.18133513752257
+ },
+ "main/barknet/resnet18/ptq_int8": {
+  "dacc": -0.09572135801237058,
+  "denergy": 0.7072921333418497,
+  "dknn": 0.6279317472014784,
+  "p_energy": 0.10546875,
+  "worse_energy": 8,
+  "n": 10
+ },
+ "main/barknet/resnet18/ptq_int8_pc": {
+  "dacc": 0.0962724332201792,
+  "denergy": -0.16365639448941927,
+  "dknn": -0.39806459789163917,
+  "p_energy": 0.76953125,
+  "worse_energy": 5,
+  "n": 10
+ },
+ "main/barknet/resnet18/fp32": {
+  "acc": 95.80785555858705,
+  "fpr_energy": 65.61993366251924
+ },
+ "mech/bark/mobilenet_v3_large/abl_w_only_pt": {
+  "dacc": -5.6526054900400515,
+  "denergy": 10.665157850847645
+ },
+ "mech/bark/efficientnet_lite0/abl_w_only_pt": {
+  "dacc": -27.778102661108402,
+  "denergy": 14.155725202969833
+ },
+ "mech/bark/mobilenet_v3_large/abl_w_only_pc": {
+  "dacc": -0.1313714672862376,
+  "denergy": 0.5171538959707306
+ },
+ "mech/bark/efficientnet_lite0/abl_w_only_pc": {
+  "dacc": -0.2028028121871639,
+  "denergy": 1.8147632077413012
+ },
+ "mech/bark/mobilenetv4_conv_small/abl_w_only_pc": {
+  "dacc": -1.3522040456777298,
+  "denergy": 1.0967683270987105
+ },
+ "mech/bark/mobilenet_v3_large/abl_a_only": {
+  "dacc": -0.8581728386274211,
+  "denergy": 2.21836156829558
+ },
+ "mech/bark/efficientnet_lite0/abl_a_only": {
+  "dacc": 0.0008378687693710862,
+  "denergy": -0.2888700979035874
+ },
+ "mech/bark/mobilenetv4_conv_small/abl_a_only": {
+  "dacc": -1.9192686671588344,
+  "denergy": 8.044448422315885
+ },
+ "mech/bark/mobilenet_v3_large/abl_pc": {
+  "dacc": -0.4614571107458298,
+  "denergy": 3.7158982667723692
+ },
+ "mech/bark/efficientnet_lite0/abl_pc": {
+  "dacc": -0.3170203938965743,
+  "denergy": 1.2405450015166295
+ },
+ "mech/bark/mobilenetv4_conv_small/abl_pc": {
+  "dacc": -2.588349176574844,
+  "denergy": 8.54829176021985
+ },
+ "mech/barknet/mobilenet_v3_large/abl_w_only_pt": {
+  "dacc": -1.5241440035208307,
+  "denergy": 7.361986483729881
+ },
+ "mech/barknet/efficientnet_lite0/abl_w_only_pt": {
+  "dacc": -18.398550485813207,
+  "denergy": 11.942182413092576
+ },
+ "mech/barknet/mobilenetv4_conv_small/abl_w_only_pt": {
+  "dacc": -34.856532781809385,
+  "denergy": 15.237993370501027
+ },
+ "mech/barknet/mobilenet_v3_large/abl_w_only_pc": {
+  "dacc": -0.004135267280915844,
+  "denergy": -0.2833995912406745
+ },
+ "mech/barknet/efficientnet_lite0/abl_w_only_pc": {
+  "dacc": 0.014974201296716894,
+  "denergy": 0.1327163494598671
+ },
+ "mech/barknet/mobilenetv4_conv_small/abl_w_only_pc": {
+  "dacc": -0.14216849008768517,
+  "denergy": 0.23730763421589013
+ },
+ "mech/barknet/mobilenet_v3_large/abl_a_only": {
+  "dacc": -0.3342298348025641,
+  "denergy": 1.4907989004771995
+ },
+ "mech/barknet/efficientnet_lite0/abl_a_only": {
+  "dacc": -0.7075353126441308,
+  "denergy": 1.4146975357026688
+ },
+ "mech/barknet/mobilenetv4_conv_small/abl_a_only": {
+  "dacc": -39.317769564264474,
+  "denergy": 18.9526896253935
+ },
+ "mech/barknet/mobilenet_v3_large/abl_pc": {
+  "dacc": -0.41711859509190424,
+  "denergy": 2.0977200287987268
+ },
+ "mech/barknet/efficientnet_lite0/abl_pc": {
+  "dacc": -1.918269200589521,
+  "denergy": 2.9419358789138075
+ },
+ "mech/barknet/mobilenetv4_conv_small/abl_pc": {
+  "dacc": -48.00928672165296,
+  "denergy": 19.471985071362965
+ },
+ "stage/macro/a_only_stem": {
+  "denergy": 0.16811554120459704,
+  "n": 5
+ },
+ "stage/macro/a_only_b0": {
+  "denergy": 0.10938037071122064,
+  "n": 5
+ },
+ "stage/macro/a_only_b1": {
+  "denergy": 0.1851147287905408,
+  "n": 5
+ },
+ "stage/macro/a_only_b2": {
+  "denergy": 14.749884401333475,
+  "n": 5
+ },
+ "stage/macro/a_only_b3": {
+  "denergy": 0.15887050489673982,
+  "n": 5
+ },
+ "stage/macro/a_only_b4": {
+  "denergy": 0.17088745061789146,
+  "n": 5
+ },
+ "stage/macro/a_only_head": {
+  "denergy": -0.014394744304410123,
+  "n": 5
+ },
+ "stage/macro/a_only": {
+  "denergy": 15.413073547175085,
+  "n": 5
+ },
+ "stage/barknet/a_only_stem": {
+  "denergy": -0.06875794973552951,
+  "n": 5
+ },
+ "stage/barknet/a_only_b0": {
+  "denergy": 0.04661673177561276,
+  "n": 5
+ },
+ "stage/barknet/a_only_b1": {
+  "denergy": -0.34465375373380125,
+  "n": 5
+ },
+ "stage/barknet/a_only_b2": {
+  "denergy": 19.758513830993444,
+  "n": 5
+ },
+ "stage/barknet/a_only_b3": {
+  "denergy": 0.7981866832003859,
+  "n": 5
+ },
+ "stage/barknet/a_only_b4": {
+  "denergy": -0.1398084366022867,
+  "n": 5
+ },
+ "stage/barknet/a_only_head": {
+  "denergy": 0.30636989236226153,
+  "n": 5
+ },
+ "stage/barknet/a_only": {
+  "denergy": 20.286878737935762,
+  "n": 5
+ },
+ "fix/macro/abl_pc": {
+  "size": 2.709803581237793,
+  "dacc": -1.6520423606540002,
+  "denergy": 20.359434459873096,
+  "dknn": 5.875204369576579,
+  "worst_dacc": -5.555555555555558
+ },
+ "fix/micro/abl_pc": {
+  "size": 2.754481315612793,
+  "dacc": -0.17997818446249259,
+  "denergy": 3.6249999999999987,
+  "dknn": 2.1875000000000013,
+  "worst_dacc": -0.45045045045046805
+ },
+ "fix/bark/abl_pc": {
+  "size": 2.694972038269043,
+  "dacc": -2.588349176574844,
+  "denergy": 8.54829176021985,
+  "dknn": 4.95600025785823,
+  "worst_dacc": -7.971014492753614
+ },
+ "fix/barknet/abl_pc": {
+  "size": 2.697413444519043,
+  "dacc": -48.00928672165296,
+  "denergy": 19.471985071362965,
+  "dknn": 21.745276925527822,
+  "worst_dacc": -88.48015488867378
+ },
+ "fix/macro/abl_pc_fp32_b2": {
+  "size": 3.403079032897949,
+  "dacc": -0.6169281976230258,
+  "denergy": 6.8979723110827695,
+  "dknn": 1.3830227117827314,
+  "worst_dacc": -4.727272727272725
+ },
+ "fix/micro/abl_pc_fp32_b2": {
+  "size": 3.447756767272949,
+  "dacc": -2.220446049250313e-15,
+  "denergy": -0.5357142857142859,
+  "dknn": -0.5714285714285696,
+  "worst_dacc": -0.45045045045045695
+ },
+ "fix/bark/abl_pc_fp32_b2": {
+  "size": 3.388247489929199,
+  "dacc": -0.630195776774185,
+  "denergy": 0.5925414457652046,
+  "dknn": 3.0086554486492845,
+  "worst_dacc": -1.7421602787456636
+ },
+ "fix/barknet/abl_pc_fp32_b2": {
+  "size": 3.390688896179199,
+  "dacc": -43.53118862608216,
+  "denergy": 19.381633782782025,
+  "dknn": 22.998125468056152,
+  "worst_dacc": -88.48015488867378
+ },
+ "fix/macro/abl_pc_fp32_b2_b30": {
+  "size": 3.764376640319824,
+  "dacc": 0.03151456331973557,
+  "denergy": 0.0639174792416358,
+  "dknn": 0.4006033845592059,
+  "worst_dacc": -0.3676470588235281
+ },
+ "fix/micro/abl_pc_fp32_b2_b30": {
+  "size": 3.809054374694824,
+  "dacc": 0.045045045045043475,
+  "denergy": -0.392857142857144,
+  "dknn": -0.5446428571428568,
+  "worst_dacc": 0.0
+ },
+ "fix/bark/abl_pc_fp32_b2_b30": {
+  "size": 3.749545097351074,
+  "dacc": -0.07054191167058632,
+  "denergy": 0.09265175559410976,
+  "dknn": 3.0265797096368443,
+  "worst_dacc": -0.7246376811594013
+ },
+ "fix/barknet/abl_pc_fp32_b2_b30": {
+  "size": 3.751986503601074,
+  "dacc": -9.424636281867132,
+  "denergy": 5.528391530329462,
+  "dknn": 8.331956679875095,
+  "worst_dacc": -81.1181434599156
+ },
+ "fix/macro/auto": {
+  "size": 3.4013000000000004,
+  "dacc": -0.0020424836601307117,
+  "denergy": 0.11288456562909474,
+  "dknn": 1.2156103467408381,
+  "worst_dacc": -0.3676470588235281
+ },
+ "fix/micro/auto": {
+  "size": 3.2607,
+  "dacc": -3.3306690738754696e-15,
+  "denergy": -0.33035714285714196,
+  "dknn": 1.5892857142857133,
+  "worst_dacc": -0.45045045045046805
+ },
+ "fix/bark/auto": {
+  "size": 4.6402,
+  "dacc": -0.5003161369925757,
+  "denergy": 0.6225414621215775,
+  "dknn": 2.1139511127619004,
+  "worst_dacc": -1.3937282229965264
+ },
+ "fix/barknet/auto": {
+  "size": 6.3526,
+  "dacc": -0.022984091039119914,
+  "denergy": -0.5138069473493004,
+  "dknn": 0.4798445508609606,
+  "worst_dacc": -0.5741626794258381
+ },
+ "fix/fp32_size": 9.813616752624512,
+ "rule/spearman": 0.47356449879789947,
+ "rule/bark/efficientnet_lite0": {
+  "size": 4.8565,
+  "dacc": -0.3162297553270854,
+  "denergy": 1.6828903187433073,
+  "denergy_pc": 1.2405450015166295,
+  "steps": 2.8
+ },
+ "rule/bark/mobilenet_v3_large/distortion": 0.06459404826164242,
+ "rule/bark/mobilenetv4_conv_small/distortion_s0": 0.07388614490628238,
+ "rule/bark/efficientnet_lite0/distortion_s0": 0.03270927499979729,
+ "rule/barknet/efficientnet_lite0": {
+  "size": 4.9809,
+  "dacc": -0.0721863235583875,
+  "denergy": 1.5506043873378998,
+  "denergy_pc": 2.9419358789138075,
+  "steps": 2.2
+ },
+ "rule/barknet/mobilenet_v3_large/distortion": 0.051049713604152155,
+ "rule/barknet/mobilenetv4_conv_small/distortion_s0": 0.5622948557138443,
+ "rule/barknet/efficientnet_lite0/distortion_s0": 0.08020091578364372,
+ "rule/macro/mobilenetv4_conv_small/distortion_s0": 0.09134048968553538,
+ "rule/macro/first_step_units": {
+  "blocks.2.5+blocks.3.0": 10
+ },
+ "rule/micro/mobilenetv4_conv_small/distortion_s0": 0.03872628733515735,
+ "rule/micro/first_step_units": {
+  "blocks.2.5+blocks.3.0": 10
+ },
+ "rule/bark/first_step_units": {
+  "blocks.2.5+blocks.3.0": 10
+ },
+ "rule/barknet/first_step_units": {
+  "blocks.2.5+blocks.3.0": 9,
+  "head": 1
+ },
+ "rpi/mobilenet_v2/fp32": {
+  "file_mb": 8.502,
+  "ms1": 672.2014784998009,
+  "ms4": 769.9546080002619,
+  "speedup": 1.0,
+  "mem": 279.171875
+ },
+ "rpi/mobilenet_v2/int8_pt": {
+  "file_mb": 2.577,
+  "ms1": 495.13839650012414,
+  "ms4": 134.2440869998427,
+  "speedup": 5.007307908471146,
+  "mem": 97.015625
+ },
+ "rpi/mobilenet_v2/int8_pc": {
+  "file_mb": 2.873,
+  "ms1": 495.6084469997677,
+  "ms4": 133.9267394998842,
+  "speedup": 5.019173027059186,
+  "mem": 99.3125
+ },
+ "rpi/mobilenet_v3_large/fp32": {
+  "file_mb": 16.074,
+  "ms1": 454.7504024999398,
+  "ms4": 544.497520999812,
+  "speedup": 1.0,
+  "mem": 251.453125
+ },
+ "rpi/mobilenet_v3_large/int8_pt": {
+  "file_mb": 4.612,
+  "ms1": 414.152248000164,
+  "ms4": 114.82273499996154,
+  "speedup": 3.960456110892082,
+  "mem": 97.71875
+ },
+ "rpi/mobilenet_v3_large/int8_pc": {
+  "file_mb": 4.928,
+  "ms1": 414.6921549997842,
+  "ms4": 114.67546850008148,
+  "speedup": 3.965542137720734,
+  "mem": 102.3125
+ },
+ "rpi/efficientnet_lite0/fp32": {
+  "file_mb": 12.862,
+  "ms1": 747.7421239998421,
+  "ms4": 791.2494340000649,
+  "speedup": 1.0,
+  "mem": 252.453125
+ },
+ "rpi/efficientnet_lite0/int8_pt": {
+  "file_mb": 3.545,
+  "ms1": 624.9572450001324,
+  "ms4": 166.39911099991878,
+  "speedup": 4.493666579746373,
+  "mem": 93.1875
+ },
+ "rpi/efficientnet_lite0/int8_pc": {
+  "file_mb": 3.891,
+  "ms1": 625.4178669998964,
+  "ms4": 165.7367784998769,
+  "speedup": 4.51162458186912,
+  "mem": 94.390625
+ },
+ "rpi/efficientnet_lite0/auto": {
+  "file_mb": 3.889,
+  "ms1": 625.2831834999597,
+  "ms4": 166.20005100003254,
+  "speedup": 4.4990487036595175,
+  "mem": 94.953125
+ },
+ "rpi/mobilenetv4_conv_small/fp32": {
+  "file_mb": 9.543,
+  "ms1": 247.0615305001047,
+  "ms4": 216.1390169999322,
+  "speedup": 1.0,
+  "mem": 119.640625
+ },
+ "rpi/mobilenetv4_conv_small/int8_pt": {
+  "file_mb": 2.746,
+  "ms1": 299.2076140001245,
+  "ms4": 77.50844449992655,
+  "speedup": 2.7885866939329045,
+  "mem": 69.21875
+ },
+ "rpi/mobilenetv4_conv_small/int8_pc": {
+  "file_mb": 2.962,
+  "ms1": 299.57604349988287,
+  "ms4": 77.7564990000883,
+  "speedup": 2.779690698261592,
+  "mem": 70.1875
+ },
+ "rpi/mobilenetv4_conv_small/fix": {
+  "file_mb": 4.013,
+  "ms1": 272.9838605000623,
+  "ms4": 88.01412350021565,
+  "speedup": 2.4557310622925494,
+  "mem": 82.015625
+ },
+ "rpi/mobilenetv4_conv_small/auto": {
+  "file_mb": 7.147,
+  "ms1": 281.9950755001628,
+  "ms4": 81.71172249990377,
+  "speedup": 2.645140873149342,
+  "mem": 85.84375
+ },
+ "rpi/resnet18/fp32": {
+  "file_mb": 42.652,
+  "ms1": 741.6847315000723,
+  "ms4": 676.150620000044,
+  "speedup": 1.0,
+  "mem": 236.609375
+ },
+ "rpi/resnet18/int8_pt": {
+  "file_mb": 10.828,
+  "ms1": 2521.005694499763,
+  "ms4": 639.7181224997439,
+  "speedup": 1.056950860416362,
+  "mem": 136.4375
+ },
+ "rpi/resnet18/int8_pc": {
+  "file_mb": 10.911,
+  "ms1": 2521.494553500361,
+  "ms4": 642.7843954998025,
+  "speedup": 1.0519088900319327,
+  "mem": 137.59375
+ },
+ "rpi/device": "Raspberry Pi 5 Model B Rev 1.0",
+ "rpi/temp_max": 66.1,
+ "thr/0.9/bark/efficientnet_lite0/ptq_int8": 42.5,
+ "thr/0.9/bark/efficientnet_lite0/ptq_int8_pc": 88.7,
+ "thr/0.9/bark/mobilenet_v2/ptq_int8": 82.6,
+ "thr/0.9/bark/mobilenet_v2/ptq_int8_pc": 82.1,
+ "thr/0.9/bark/mobilenet_v3_large/ptq_int8": 85.7,
+ "thr/0.9/bark/mobilenet_v3_large/ptq_int8_pc": 86.2,
+ "thr/0.9/bark/resnet18/ptq_int8": 88.7,
+ "thr/0.9/bark/resnet18/ptq_int8_pc": 89.1,
+ "thr/0.9/barknet/efficientnet_lite0/ptq_int8": 64.7,
+ "thr/0.9/barknet/efficientnet_lite0/ptq_int8_pc": 83.7,
+ "thr/0.9/barknet/mobilenet_v2/ptq_int8": 86.4,
+ "thr/0.9/barknet/mobilenet_v2/ptq_int8_pc": 89.5,
+ "thr/0.9/barknet/mobilenet_v3_large/ptq_int8": 83.8,
+ "thr/0.9/barknet/mobilenet_v3_large/ptq_int8_pc": 88.4,
+ "thr/0.9/barknet/resnet18/ptq_int8": 89.4,
+ "thr/0.9/barknet/resnet18/ptq_int8_pc": 89.8,
+ "thr/0.9/macro/efficientnet_lite0/ptq_int8": 60.1,
+ "thr/0.9/macro/efficientnet_lite0/ptq_int8_pc": 87.1,
+ "thr/0.9/macro/mobilenet_v2/ptq_int8": 86.8,
+ "thr/0.9/macro/mobilenet_v2/ptq_int8_pc": 88.3,
+ "thr/0.9/macro/mobilenet_v3_large/ptq_int8": 72.2,
+ "thr/0.9/macro/mobilenet_v3_large/ptq_int8_pc": 87.3,
+ "thr/0.9/macro/resnet18/ptq_int8": 88.2,
+ "thr/0.9/macro/resnet18/ptq_int8_pc": 88.7,
+ "thr/0.9/micro/efficientnet_lite0/ptq_int8": 69.0,
+ "thr/0.9/micro/efficientnet_lite0/ptq_int8_pc": 88.4,
+ "thr/0.9/micro/mobilenet_v2/ptq_int8": 82.0,
+ "thr/0.9/micro/mobilenet_v2/ptq_int8_pc": 85.3,
+ "thr/0.9/micro/mobilenet_v3_large/ptq_int8": 69.6,
+ "thr/0.9/micro/mobilenet_v3_large/ptq_int8_pc": 85.6,
+ "thr/0.9/micro/resnet18/ptq_int8": 88.6,
+ "thr/0.9/micro/resnet18/ptq_int8_pc": 89.4,
+ "thr/0.95/bark/efficientnet_lite0/ptq_int8": 52.7,
+ "thr/0.95/bark/efficientnet_lite0/ptq_int8_pc": 93.9,
+ "thr/0.95/bark/mobilenet_v2/ptq_int8": 87.9,
+ "thr/0.95/bark/mobilenet_v2/ptq_int8_pc": 87.8,
+ "thr/0.95/bark/mobilenet_v3_large/ptq_int8": 91.8,
+ "thr/0.95/bark/mobilenet_v3_large/ptq_int8_pc": 93.0,
+ "thr/0.95/bark/resnet18/ptq_int8": 94.2,
+ "thr/0.95/bark/resnet18/ptq_int8_pc": 94.3,
+ "thr/0.95/barknet/efficientnet_lite0/ptq_int8": 81.8,
+ "thr/0.95/barknet/efficientnet_lite0/ptq_int8_pc": 89.6,
+ "thr/0.95/barknet/mobilenet_v2/ptq_int8": 92.8,
+ "thr/0.95/barknet/mobilenet_v2/ptq_int8_pc": 94.6,
+ "thr/0.95/barknet/mobilenet_v3_large/ptq_int8": 91.1,
+ "thr/0.95/barknet/mobilenet_v3_large/ptq_int8_pc": 94.0,
+ "thr/0.95/barknet/resnet18/ptq_int8": 94.7,
+ "thr/0.95/barknet/resnet18/ptq_int8_pc": 94.9,
+ "thr/0.95/macro/efficientnet_lite0/ptq_int8": 68.1,
+ "thr/0.95/macro/efficientnet_lite0/ptq_int8_pc": 92.7,
+ "thr/0.95/macro/mobilenet_v2/ptq_int8": 92.3,
+ "thr/0.95/macro/mobilenet_v2/ptq_int8_pc": 93.4,
+ "thr/0.95/macro/mobilenet_v3_large/ptq_int8": 82.7,
+ "thr/0.95/macro/mobilenet_v3_large/ptq_int8_pc": 92.6,
+ "thr/0.95/macro/resnet18/ptq_int8": 93.7,
+ "thr/0.95/macro/resnet18/ptq_int8_pc": 93.9,
+ "thr/0.95/micro/efficientnet_lite0/ptq_int8": 80.1,
+ "thr/0.95/micro/efficientnet_lite0/ptq_int8_pc": 93.4,
+ "thr/0.95/micro/mobilenet_v2/ptq_int8": 90.4,
+ "thr/0.95/micro/mobilenet_v2/ptq_int8_pc": 92.5,
+ "thr/0.95/micro/mobilenet_v3_large/ptq_int8": 82.1,
+ "thr/0.95/micro/mobilenet_v3_large/ptq_int8_pc": 92.0,
+ "thr/0.95/micro/resnet18/ptq_int8": 94.2,
+ "thr/0.95/micro/resnet18/ptq_int8_pc": 94.3,
+ "thr/0.99/bark/efficientnet_lite0/ptq_int8": 63.6,
+ "thr/0.99/bark/efficientnet_lite0/ptq_int8_pc": 98.3,
+ "thr/0.99/bark/mobilenet_v2/ptq_int8": 93.6,
+ "thr/0.99/bark/mobilenet_v2/ptq_int8_pc": 93.9,
+ "thr/0.99/bark/mobilenet_v3_large/ptq_int8": 97.1,
+ "thr/0.99/bark/mobilenet_v3_large/ptq_int8_pc": 97.7,
+ "thr/0.99/bark/resnet18/ptq_int8": 98.1,
+ "thr/0.99/bark/resnet18/ptq_int8_pc": 98.1,
+ "thr/0.99/barknet/efficientnet_lite0/ptq_int8": 90.4,
+ "thr/0.99/barknet/efficientnet_lite0/ptq_int8_pc": 95.2,
+ "thr/0.99/barknet/mobilenet_v2/ptq_int8": 98.2,
+ "thr/0.99/barknet/mobilenet_v2/ptq_int8_pc": 98.8,
+ "thr/0.99/barknet/mobilenet_v3_large/ptq_int8": 97.5,
+ "thr/0.99/barknet/mobilenet_v3_large/ptq_int8_pc": 98.4,
+ "thr/0.99/barknet/resnet18/ptq_int8": 98.7,
+ "thr/0.99/barknet/resnet18/ptq_int8_pc": 98.8,
+ "thr/0.99/macro/efficientnet_lite0/ptq_int8": 76.9,
+ "thr/0.99/macro/efficientnet_lite0/ptq_int8_pc": 98.0,
+ "thr/0.99/macro/mobilenet_v2/ptq_int8": 97.9,
+ "thr/0.99/macro/mobilenet_v2/ptq_int8_pc": 98.2,
+ "thr/0.99/macro/mobilenet_v3_large/ptq_int8": 95.3,
+ "thr/0.99/macro/mobilenet_v3_large/ptq_int8_pc": 98.1,
+ "thr/0.99/macro/resnet18/ptq_int8": 98.2,
+ "thr/0.99/macro/resnet18/ptq_int8_pc": 98.3,
+ "thr/0.99/micro/efficientnet_lite0/ptq_int8": 92.1,
+ "thr/0.99/micro/efficientnet_lite0/ptq_int8_pc": 97.7,
+ "thr/0.99/micro/mobilenet_v2/ptq_int8": 96.3,
+ "thr/0.99/micro/mobilenet_v2/ptq_int8_pc": 97.4,
+ "thr/0.99/micro/mobilenet_v3_large/ptq_int8": 95.0,
+ "thr/0.99/micro/mobilenet_v3_large/ptq_int8_pc": 97.5,
+ "thr/0.99/micro/resnet18/ptq_int8": 97.9,
+ "thr/0.99/micro/resnet18/ptq_int8_pc": 98.0,
+ "thr/recal/gmm_tpr/0.01": {
+  "mean": 72.853125,
+  "std": 7.918780631735441
+ },
+ "thr/recal/gmm_tpr/0.05": {
+  "mean": 75.815625,
+  "std": 9.075778092476202
+ },
+ "thr/recal/gmm_tpr/0.2": {
+  "mean": 80.765625,
+  "std": 8.677356865856066
+ },
+ "thr/recal/gmm_tpr/0.5": {
+  "mean": 87.71875,
+  "std": 5.465990893846505
+ },
+ "thr/recal/pool/0.01": {
+  "mean": 94.8125,
+  "std": 0.28596187429163045
+ },
+ "thr/recal/pool/0.05": {
+  "mean": 96.73125,
+  "std": 1.0578241514939435
+ },
+ "thr/recal/pool/0.2": {
+  "mean": 98.61875,
+  "std": 1.1762261961528175
+ },
+ "thr/recal/pool/0.5": {
+  "mean": 99.20625,
+  "std": 0.8210683441751079
+ },
+ "v4old/macro": {
+  "acc": 97.94644140671403,
+  "fpr": 54.60320471447433
+ },
+ "v4old/micro": {
+  "acc": 97.02738674542839,
+  "fpr": 38.098214285714285
+ }
+}

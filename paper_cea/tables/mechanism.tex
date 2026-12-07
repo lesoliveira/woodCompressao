@@ -1,0 +1,26 @@
+\begin{table}[!htbp]
+\centering
+\caption{Weights or activations? Paired differences against FP32 (pp, ten splits) when only the weights, only the activations, or both are quantized to INT8. E: FPR@95 with Energy. $^{*}$: $p<0.05$. --: not run.}
+\label{tab:mechanism}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{MobileNetV3} & \multicolumn{2}{c}{EfficientNet-Lite0} & \multicolumn{2}{c}{MobileNetV4} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & $\Delta$Acc & $\Delta$E & $\Delta$Acc & $\Delta$E & $\Delta$Acc & $\Delta$E \\
+\midrule
+\multicolumn{7}{l}{\textit{AmzBark}} \\
+\quad Weights only, per-tensor & -5.7$^{*}$ & +10.7$^{*}$ & -27.8$^{*}$ & +14.2$^{*}$ & -- & -- \\
+\quad Weights only, per-channel & -0.1 & +0.5 & -0.2 & +1.8$^{*}$ & -1.4$^{*}$ & +1.1 \\
+\quad Activations only & -0.9 & +2.2 & +0.0 & -0.3 & -1.9$^{*}$ & +8.0$^{*}$ \\
+\quad Both (per-channel weights) & -0.5 & +3.7$^{*}$ & -0.3 & +1.2 & -2.6$^{*}$ & +8.5$^{*}$ \\
+\addlinespace
+\multicolumn{7}{l}{\textit{BarkNet}} \\
+\quad Weights only, per-tensor & -1.5$^{*}$ & +7.4$^{*}$ & -18.4$^{*}$ & +11.9$^{*}$ & -34.9$^{*}$ & +15.2$^{*}$ \\
+\quad Weights only, per-channel & -0.0 & -0.3 & +0.0 & +0.1 & -0.1 & +0.2 \\
+\quad Activations only & -0.3 & +1.5 & -0.7 & +1.4 & -39.3$^{*}$ & +19.0$^{*}$ \\
+\quad Both (per-channel weights) & -0.4 & +2.1 & -1.9$^{*}$ & +2.9$^{*}$ & -48.0$^{*}$ & +19.5$^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
