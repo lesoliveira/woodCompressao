@@ -218,7 +218,7 @@ In practice the rejection threshold is calibrated once, for example to accept 95
 
 \subsection{Metrics and statistics}
 
-We report the closed-set accuracy on known species and the FPR@95, the fraction of unknown images accepted as known when the threshold accepts 95\% of the known test images. FPR@95 is the operational quantity of interest: the rate of unknown species that the tool would accept. We also report FPR at other true positive rates (TPR) and the area under the ROC curve (AUROC). Differences between a quantized model and its FP32 reference are computed per split, and their significance is assessed with a paired Wilcoxon signed-rank test over the ten splits.
+We report the closed-set accuracy on known species and the FPR@95, the fraction of unknown images accepted as known when the threshold accepts 95\% of the known test images. FPR@95 is the operational quantity of interest: the rate of unknown species that the tool would accept. To check that the conclusions do not depend on the 95\% operating point, we also report the FPR at true positive rates (TPR) from 80 to 99\% (Fig.~\ref{fig:tpr}). The strict end of this range is the one a field tool would use to avoid rejecting trees of known species. We also report the area under the ROC curve (AUROC), a threshold-free summary. Differences between a quantized model and its FP32 reference are computed per split, and their significance is assessed with a paired Wilcoxon signed-rank test over the ten splits.
 
 \subsection{Measurements on the device}
 
