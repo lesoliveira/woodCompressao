@@ -1,0 +1,83 @@
+[info] torch 2.15.0 | engine INT8 = qnnpack | modelos FP32 em mps
+  [act_stats] mobilenetv4_conv_small s0: 59 pontos | razao max/mediana: mediana 4.8, maior 23 | niveis do canal mediano: mediana 59.9, menor 10.0
+[abl_pc] mobilenetv4_conv_small s0: acc=0.8713 | FPR95 energy=0.721 knn=0.795 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s0: acc=0.8860 | FPR95 energy=0.752 knn=0.711 | 9.9 MB | cpu | 281s
+[abl_w_only_pc] mobilenetv4_conv_small s0: acc=0.8750 | FPR95 energy=0.643 knn=0.722 | 9.5 MB | mps | 47s
+[abl_a_only_b2] mobilenetv4_conv_small s0: acc=0.8824 | FPR95 energy=0.753 knn=0.699 | 9.9 MB | cpu | 273s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s0: acc=0.8971 | FPR95 energy=0.636 knn=0.770 | 3.4 MB | cpu | 259s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s0: acc=0.8860 | FPR95 energy=0.686 knn=0.789 | 3.5 MB | cpu | 190s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s0: acc=0.8971 | FPR95 energy=0.628 knn=0.763 | 3.7 MB | cpu | 313s
+  [act_stats] mobilenetv4_conv_small s1: 59 pontos | razao max/mediana: mediana 5.5, maior 22 | niveis do canal mediano: mediana 56.6, menor 12.0
+[abl_pc] mobilenetv4_conv_small s1: acc=0.8940 | FPR95 energy=0.663 knn=0.841 | 2.7 MB | cpu | 80s
+[abl_a_only] mobilenetv4_conv_small s1: acc=0.8905 | FPR95 energy=0.691 knn=0.867 | 9.9 MB | cpu | 283s
+[abl_w_only_pc] mobilenetv4_conv_small s1: acc=0.8693 | FPR95 energy=0.762 knn=0.883 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s1: acc=0.8905 | FPR95 energy=0.709 knn=0.838 | 9.9 MB | cpu | 276s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s1: acc=0.8728 | FPR95 energy=0.688 knn=0.867 | 3.4 MB | cpu | 261s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s1: acc=0.8693 | FPR95 energy=0.785 knn=0.882 | 3.5 MB | cpu | 194s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s1: acc=0.8834 | FPR95 energy=0.709 knn=0.866 | 3.7 MB | cpu | 315s
+  [act_stats] mobilenetv4_conv_small s2: 59 pontos | razao max/mediana: mediana 6.3, maior 26 | niveis do canal mediano: mediana 55.8, menor 8.4
+[abl_pc] mobilenetv4_conv_small s2: acc=0.8858 | FPR95 energy=0.823 knn=0.792 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s2: acc=0.9031 | FPR95 energy=0.743 knn=0.685 | 9.9 MB | cpu | 281s
+[abl_w_only_pc] mobilenetv4_conv_small s2: acc=0.8997 | FPR95 energy=0.624 knn=0.740 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s2: acc=0.9066 | FPR95 energy=0.717 knn=0.703 | 9.9 MB | cpu | 274s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s2: acc=0.9273 | FPR95 energy=0.638 knn=0.734 | 3.4 MB | cpu | 261s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s2: acc=0.9170 | FPR95 energy=0.705 knn=0.751 | 3.5 MB | cpu | 192s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s2: acc=0.9343 | FPR95 energy=0.632 knn=0.766 | 3.7 MB | cpu | 314s
+  [act_stats] mobilenetv4_conv_small s3: 59 pontos | razao max/mediana: mediana 5.8, maior 25 | niveis do canal mediano: mediana 57.1, menor 8.4
+[abl_pc] mobilenetv4_conv_small s3: acc=0.8938 | FPR95 energy=0.670 knn=0.560 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s3: acc=0.8733 | FPR95 energy=0.681 knn=0.499 | 9.9 MB | cpu | 280s
+[abl_w_only_pc] mobilenetv4_conv_small s3: acc=0.9007 | FPR95 energy=0.573 knn=0.613 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s3: acc=0.8733 | FPR95 energy=0.668 knn=0.499 | 9.9 MB | cpu | 273s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s3: acc=0.8973 | FPR95 energy=0.544 knn=0.562 | 3.4 MB | cpu | 258s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s3: acc=0.9007 | FPR95 energy=0.569 knn=0.591 | 3.5 MB | cpu | 190s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s3: acc=0.9007 | FPR95 energy=0.551 knn=0.581 | 3.7 MB | cpu | 311s
+  [act_stats] mobilenetv4_conv_small s4: 59 pontos | razao max/mediana: mediana 5.4, maior 20 | niveis do canal mediano: mediana 57.3, menor 10.4
+[abl_pc] mobilenetv4_conv_small s4: acc=0.8292 | FPR95 energy=0.694 knn=0.617 | 2.7 MB | cpu | 80s
+[abl_a_only] mobilenetv4_conv_small s4: acc=0.8434 | FPR95 energy=0.697 knn=0.663 | 9.9 MB | cpu | 285s
+[abl_w_only_pc] mobilenetv4_conv_small s4: acc=0.8149 | FPR95 energy=0.706 knn=0.598 | 9.5 MB | mps | 47s
+[abl_a_only_b2] mobilenetv4_conv_small s4: acc=0.8399 | FPR95 energy=0.684 knn=0.638 | 9.9 MB | cpu | 276s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s4: acc=0.8256 | FPR95 energy=0.722 knn=0.591 | 3.4 MB | cpu | 263s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s4: acc=0.8256 | FPR95 energy=0.690 knn=0.532 | 3.5 MB | cpu | 192s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s4: acc=0.8292 | FPR95 energy=0.695 knn=0.620 | 3.7 MB | cpu | 319s
+  [act_stats] mobilenetv4_conv_small s5: 59 pontos | razao max/mediana: mediana 6.0, maior 37 | niveis do canal mediano: mediana 54.1, menor 10.9
+[abl_pc] mobilenetv4_conv_small s5: acc=0.8406 | FPR95 energy=0.902 knn=0.718 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s5: acc=0.8659 | FPR95 energy=0.883 knn=0.711 | 9.9 MB | cpu | 281s
+[abl_w_only_pc] mobilenetv4_conv_small s5: acc=0.9130 | FPR95 energy=0.759 knn=0.703 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s5: acc=0.8623 | FPR95 energy=0.880 knn=0.703 | 9.9 MB | cpu | 273s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s5: acc=0.9167 | FPR95 energy=0.805 knn=0.699 | 3.4 MB | cpu | 259s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s5: acc=0.9094 | FPR95 energy=0.838 knn=0.695 | 3.5 MB | cpu | 189s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s5: acc=0.9130 | FPR95 energy=0.800 knn=0.666 | 3.7 MB | cpu | 312s
+  [act_stats] mobilenetv4_conv_small s6: 59 pontos | razao max/mediana: mediana 5.6, maior 35 | niveis do canal mediano: mediana 57.1, menor 8.6
+[abl_pc] mobilenetv4_conv_small s6: acc=0.8889 | FPR95 energy=0.691 knn=0.824 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s6: acc=0.8958 | FPR95 energy=0.656 knn=0.696 | 9.9 MB | cpu | 282s
+[abl_w_only_pc] mobilenetv4_conv_small s6: acc=0.9201 | FPR95 energy=0.535 knn=0.743 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s6: acc=0.9062 | FPR95 energy=0.642 knn=0.708 | 9.9 MB | cpu | 274s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s6: acc=0.9201 | FPR95 energy=0.525 knn=0.807 | 3.4 MB | cpu | 259s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s6: acc=0.9201 | FPR95 energy=0.563 knn=0.839 | 3.5 MB | cpu | 190s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s6: acc=0.9340 | FPR95 energy=0.525 knn=0.799 | 3.7 MB | cpu | 313s
+  [act_stats] mobilenetv4_conv_small s7: 59 pontos | razao max/mediana: mediana 5.9, maior 30 | niveis do canal mediano: mediana 55.3, menor 8.1
+[abl_pc] mobilenetv4_conv_small s7: acc=0.8885 | FPR95 energy=0.674 knn=0.887 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s7: acc=0.8780 | FPR95 energy=0.671 knn=0.842 | 9.9 MB | cpu | 283s
+[abl_w_only_pc] mobilenetv4_conv_small s7: acc=0.8850 | FPR95 energy=0.571 knn=0.792 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s7: acc=0.8885 | FPR95 energy=0.687 knn=0.850 | 9.9 MB | cpu | 274s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s7: acc=0.8850 | FPR95 energy=0.570 knn=0.796 | 3.4 MB | cpu | 259s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s7: acc=0.8850 | FPR95 energy=0.566 knn=0.803 | 3.5 MB | cpu | 190s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s7: acc=0.9024 | FPR95 energy=0.564 knn=0.769 | 3.7 MB | cpu | 313s
+  [act_stats] mobilenetv4_conv_small s8: 59 pontos | razao max/mediana: mediana 4.9, maior 26 | niveis do canal mediano: mediana 55.6, menor 9.7
+[abl_pc] mobilenetv4_conv_small s8: acc=0.9366 | FPR95 energy=0.668 knn=0.854 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s8: acc=0.9331 | FPR95 energy=0.672 knn=0.792 | 9.9 MB | cpu | 280s
+[abl_w_only_pc] mobilenetv4_conv_small s8: acc=0.9331 | FPR95 energy=0.681 knn=0.814 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s8: acc=0.9331 | FPR95 energy=0.664 knn=0.780 | 9.9 MB | cpu | 272s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s8: acc=0.9261 | FPR95 energy=0.676 knn=0.863 | 3.4 MB | cpu | 259s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s8: acc=0.9401 | FPR95 energy=0.666 knn=0.867 | 3.5 MB | cpu | 191s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s8: acc=0.9261 | FPR95 energy=0.650 knn=0.843 | 3.7 MB | cpu | 312s
+  [act_stats] mobilenetv4_conv_small s9: 59 pontos | razao max/mediana: mediana 6.4, maior 26 | niveis do canal mediano: mediana 61.6, menor 11.2
+[abl_pc] mobilenetv4_conv_small s9: acc=0.8679 | FPR95 energy=0.819 knn=0.843 | 2.7 MB | cpu | 79s
+[abl_a_only] mobilenetv4_conv_small s9: acc=0.8943 | FPR95 energy=0.831 knn=0.801 | 9.9 MB | cpu | 282s
+[abl_w_only_pc] mobilenetv4_conv_small s9: acc=0.9094 | FPR95 energy=0.729 knn=0.858 | 9.5 MB | mps | 46s
+[abl_a_only_b2] mobilenetv4_conv_small s9: acc=0.8943 | FPR95 energy=0.810 knn=0.796 | 9.9 MB | cpu | 274s
+[abl_pc_fp32_b2] mobilenetv4_conv_small s9: acc=0.9245 | FPR95 energy=0.727 knn=0.847 | 3.4 MB | cpu | 260s
+[abl_pc_fp32_b2late_b30] mobilenetv4_conv_small s9: acc=0.9094 | FPR95 energy=0.748 knn=0.839 | 3.5 MB | cpu | 191s
+[abl_pc_fp32_b2_b30] mobilenetv4_conv_small s9: acc=0.9283 | FPR95 energy=0.727 knn=0.865 | 3.7 MB | cpu | 313s
+
+[ok] results_bark_v2/results_ablation.csv

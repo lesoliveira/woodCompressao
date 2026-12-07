@@ -1,0 +1,395 @@
+
+######## Etapa 0: conferencia da GPU (mps)  (27/11 14:01)
+  mobilenet_v3_large: diferenca relativa maxima CPU x GPU = 2.4e-08
+  mobilenet_v2: diferenca relativa maxima CPU x GPU = 1.4e-07
+  modelos FP32 serao avaliados em: mps
+
+######## Etapa 1: macro  (27/11 14:01)
+[info] torch 2.15.0 | engine INT8 = qnnpack | modelos FP32 em mps
+[abl_w_only_none] mobilenet_v3_large s0: acc=0.9926 | FPR95 energy=0.083 knn=0.052 | 16.1 MB | mps | 94s
+[abl_w_only_dw] mobilenet_v3_large s0: acc=0.9926 | FPR95 energy=0.102 knn=0.049 | 16.1 MB | mps | 95s
+[abl_w_only_nodw] mobilenet_v3_large s0: acc=0.9890 | FPR95 energy=0.113 knn=0.058 | 16.1 MB | mps | 97s
+[abl_w_only_stem] mobilenet_v3_large s0: acc=0.9890 | FPR95 energy=0.113 knn=0.053 | 16.1 MB | mps | 95s
+[abl_w_only_pw] mobilenet_v3_large s0: acc=0.9926 | FPR95 energy=0.090 knn=0.054 | 16.1 MB | mps | 94s
+[abl_w_only_se] mobilenet_v3_large s0: acc=0.9926 | FPR95 energy=0.079 knn=0.053 | 16.1 MB | mps | 95s
+[abl_w_only_head] mobilenet_v3_large s0: acc=0.9926 | FPR95 energy=0.085 knn=0.051 | 16.1 MB | mps | 94s
+[abl_dw_pt] mobilenet_v3_large s0: acc=0.9926 | FPR95 energy=0.128 knn=0.063 | 4.4 MB | cpu | 144s
+[abl_dw_pc] mobilenet_v3_large s0: acc=0.9853 | FPR95 energy=0.150 knn=0.069 | 4.3 MB | cpu | 150s
+[abl_w_only_none] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.173 knn=0.064 | 8.6 MB | mps | 102s
+[abl_w_only_dw] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.164 knn=0.062 | 8.6 MB | mps | 101s
+[abl_w_only_nodw] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.184 knn=0.063 | 8.6 MB | mps | 99s
+[abl_w_only_stem] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.175 knn=0.063 | 8.6 MB | mps | 102s
+[abl_w_only_pw] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.180 knn=0.063 | 8.6 MB | mps | 100s
+[abl_w_only_head] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.173 knn=0.064 | 8.6 MB | mps | 99s
+[abl_dw_pt] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.159 knn=0.059 | 2.4 MB | cpu | 143s
+[abl_dw_pc] mobilenet_v2 s0: acc=0.9926 | FPR95 energy=0.174 knn=0.062 | 2.4 MB | cpu | 143s
+[abl_w_only_none] mobilenet_v3_large s1: acc=0.9927 | FPR95 energy=0.118 knn=0.062 | 16.1 MB | mps | 93s
+[abl_w_only_dw] mobilenet_v3_large s1: acc=0.9855 | FPR95 energy=0.177 knn=0.083 | 16.1 MB | mps | 93s
+[abl_w_only_nodw] mobilenet_v3_large s1: acc=0.9855 | FPR95 energy=0.179 knn=0.087 | 16.1 MB | mps | 93s
+[abl_w_only_stem] mobilenet_v3_large s1: acc=0.9782 | FPR95 energy=0.150 knn=0.091 | 16.1 MB | mps | 93s
+[abl_w_only_pw] mobilenet_v3_large s1: acc=0.9927 | FPR95 energy=0.151 knn=0.078 | 16.1 MB | mps | 93s
+[abl_w_only_se] mobilenet_v3_large s1: acc=0.9927 | FPR95 energy=0.116 knn=0.062 | 16.1 MB | mps | 93s
+[abl_w_only_head] mobilenet_v3_large s1: acc=0.9927 | FPR95 energy=0.120 knn=0.063 | 16.1 MB | mps | 93s
+[abl_dw_pt] mobilenet_v3_large s1: acc=0.9818 | FPR95 energy=0.177 knn=0.076 | 4.4 MB | cpu | 139s
+[abl_dw_pc] mobilenet_v3_large s1: acc=0.9818 | FPR95 energy=0.215 knn=0.091 | 4.3 MB | cpu | 139s
+[abl_w_only_none] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.105 knn=0.049 | 8.6 MB | mps | 97s
+[abl_w_only_dw] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.147 knn=0.046 | 8.6 MB | mps | 97s
+[abl_w_only_nodw] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.110 knn=0.046 | 8.6 MB | mps | 98s
+[abl_w_only_stem] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.103 knn=0.048 | 8.6 MB | mps | 97s
+[abl_w_only_pw] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.111 knn=0.046 | 8.6 MB | mps | 97s
+[abl_w_only_head] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.105 knn=0.049 | 8.6 MB | mps | 98s
+[abl_dw_pt] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.123 knn=0.045 | 2.4 MB | cpu | 142s
+[abl_dw_pc] mobilenet_v2 s1: acc=0.9891 | FPR95 energy=0.121 knn=0.043 | 2.4 MB | cpu | 141s
+[abl_w_only_none] mobilenet_v3_large s2: acc=0.9965 | FPR95 energy=0.224 knn=0.074 | 16.1 MB | mps | 90s
+[abl_w_only_dw] mobilenet_v3_large s2: acc=0.9861 | FPR95 energy=0.328 knn=0.090 | 16.1 MB | mps | 90s
+[abl_w_only_nodw] mobilenet_v3_large s2: acc=0.9965 | FPR95 energy=0.258 knn=0.083 | 16.1 MB | mps | 90s
+[abl_w_only_stem] mobilenet_v3_large s2: acc=0.9965 | FPR95 energy=0.206 knn=0.078 | 16.1 MB | mps | 90s
+[abl_w_only_pw] mobilenet_v3_large s2: acc=0.9931 | FPR95 energy=0.281 knn=0.087 | 16.1 MB | mps | 90s
+[abl_w_only_se] mobilenet_v3_large s2: acc=0.9965 | FPR95 energy=0.243 knn=0.075 | 16.1 MB | mps | 90s
+[abl_w_only_head] mobilenet_v3_large s2: acc=0.9965 | FPR95 energy=0.228 knn=0.076 | 16.1 MB | mps | 90s
+[abl_dw_pt] mobilenet_v3_large s2: acc=0.9861 | FPR95 energy=0.430 knn=0.097 | 4.4 MB | cpu | 139s
+[abl_dw_pc] mobilenet_v3_large s2: acc=0.9965 | FPR95 energy=0.250 knn=0.084 | 4.3 MB | cpu | 137s
+[abl_w_only_none] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.330 knn=0.070 | 8.6 MB | mps | 96s
+[abl_w_only_dw] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.313 knn=0.071 | 8.6 MB | mps | 96s
+[abl_w_only_nodw] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.306 knn=0.062 | 8.6 MB | mps | 96s
+[abl_w_only_stem] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.322 knn=0.069 | 8.6 MB | mps | 96s
+[abl_w_only_pw] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.311 knn=0.063 | 8.6 MB | mps | 95s
+[abl_w_only_head] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.330 knn=0.070 | 8.6 MB | mps | 96s
+[abl_dw_pt] mobilenet_v2 s2: acc=0.9965 | FPR95 energy=0.289 knn=0.069 | 2.4 MB | cpu | 138s
+[abl_dw_pc] mobilenet_v2 s2: acc=0.9931 | FPR95 energy=0.301 knn=0.067 | 2.4 MB | cpu | 138s
+[abl_w_only_none] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.092 knn=0.067 | 16.1 MB | mps | 90s
+[abl_w_only_dw] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.123 knn=0.074 | 16.1 MB | mps | 90s
+[abl_w_only_nodw] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.103 knn=0.084 | 16.1 MB | mps | 90s
+[abl_w_only_stem] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.096 knn=0.077 | 16.1 MB | mps | 90s
+[abl_w_only_pw] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.100 knn=0.083 | 16.1 MB | mps | 90s
+[abl_w_only_se] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.093 knn=0.069 | 16.1 MB | mps | 90s
+[abl_w_only_head] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.090 knn=0.067 | 16.1 MB | mps | 90s
+[abl_dw_pt] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.127 knn=0.066 | 4.4 MB | cpu | 137s
+[abl_dw_pc] mobilenet_v3_large s3: acc=0.9932 | FPR95 energy=0.115 knn=0.075 | 4.3 MB | cpu | 137s
+[abl_w_only_none] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.179 knn=0.124 | 8.6 MB | mps | 96s
+[abl_w_only_dw] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.214 knn=0.120 | 8.6 MB | mps | 95s
+[abl_w_only_nodw] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.185 knn=0.120 | 8.6 MB | mps | 95s
+[abl_w_only_stem] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.179 knn=0.122 | 8.6 MB | mps | 95s
+[abl_w_only_pw] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.185 knn=0.118 | 8.6 MB | mps | 95s
+[abl_w_only_head] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.179 knn=0.124 | 8.6 MB | mps | 95s
+[abl_dw_pt] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.192 knn=0.107 | 2.4 MB | cpu | 138s
+[abl_dw_pc] mobilenet_v2 s3: acc=0.9932 | FPR95 energy=0.176 knn=0.128 | 2.4 MB | cpu | 137s
+[abl_w_only_none] mobilenet_v3_large s4: acc=0.9898 | FPR95 energy=0.139 knn=0.047 | 16.1 MB | mps | 90s
+[abl_w_only_dw] mobilenet_v3_large s4: acc=0.9932 | FPR95 energy=0.136 knn=0.057 | 16.1 MB | mps | 90s
+[abl_w_only_nodw] mobilenet_v3_large s4: acc=0.9898 | FPR95 energy=0.126 knn=0.071 | 16.1 MB | mps | 89s
+[abl_w_only_stem] mobilenet_v3_large s4: acc=0.9898 | FPR95 energy=0.142 knn=0.061 | 16.1 MB | mps | 89s
+[abl_w_only_pw] mobilenet_v3_large s4: acc=0.9864 | FPR95 energy=0.122 knn=0.058 | 16.1 MB | mps | 90s
+[abl_w_only_se] mobilenet_v3_large s4: acc=0.9898 | FPR95 energy=0.133 knn=0.049 | 16.1 MB | mps | 89s
+[abl_w_only_head] mobilenet_v3_large s4: acc=0.9898 | FPR95 energy=0.140 knn=0.047 | 16.1 MB | mps | 90s
+[abl_dw_pt] mobilenet_v3_large s4: acc=0.9864 | FPR95 energy=0.151 knn=0.047 | 4.4 MB | cpu | 136s
+[abl_dw_pc] mobilenet_v3_large s4: acc=0.9932 | FPR95 energy=0.134 knn=0.046 | 4.3 MB | cpu | 134s
+[abl_w_only_none] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.207 knn=0.056 | 8.6 MB | mps | 95s
+[abl_w_only_dw] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.217 knn=0.055 | 8.6 MB | mps | 95s
+[abl_w_only_nodw] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.204 knn=0.055 | 8.6 MB | mps | 95s
+[abl_w_only_stem] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.199 knn=0.055 | 8.6 MB | mps | 95s
+[abl_w_only_pw] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.211 knn=0.053 | 8.6 MB | mps | 95s
+[abl_w_only_head] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.207 knn=0.056 | 8.6 MB | mps | 95s
+[abl_dw_pt] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.217 knn=0.053 | 2.4 MB | cpu | 140s
+[abl_dw_pc] mobilenet_v2 s4: acc=0.9898 | FPR95 energy=0.211 knn=0.052 | 2.4 MB | cpu | 137s
+[abl_w_only_none] mobilenet_v3_large s5: acc=0.9782 | FPR95 energy=0.296 knn=0.240 | 16.1 MB | mps | 91s
+[abl_w_only_dw] mobilenet_v3_large s5: acc=0.9745 | FPR95 energy=0.323 knn=0.258 | 16.1 MB | mps | 91s
+[abl_w_only_nodw] mobilenet_v3_large s5: acc=0.9673 | FPR95 energy=0.296 knn=0.194 | 16.1 MB | mps | 91s
+[abl_w_only_stem] mobilenet_v3_large s5: acc=0.9673 | FPR95 energy=0.321 knn=0.222 | 16.1 MB | mps | 91s
+[abl_w_only_pw] mobilenet_v3_large s5: acc=0.9782 | FPR95 energy=0.273 knn=0.233 | 16.1 MB | mps | 91s
+[abl_w_only_se] mobilenet_v3_large s5: acc=0.9782 | FPR95 energy=0.283 knn=0.244 | 16.1 MB | mps | 92s
+[abl_w_only_head] mobilenet_v3_large s5: acc=0.9818 | FPR95 energy=0.293 knn=0.237 | 16.1 MB | mps | 91s
+[abl_dw_pt] mobilenet_v3_large s5: acc=0.9818 | FPR95 energy=0.330 knn=0.277 | 4.4 MB | cpu | 138s
+[abl_dw_pc] mobilenet_v3_large s5: acc=0.9673 | FPR95 energy=0.347 knn=0.219 | 4.3 MB | cpu | 139s
+[abl_w_only_none] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.219 knn=0.133 | 8.6 MB | mps | 97s
+[abl_w_only_dw] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.229 knn=0.145 | 8.6 MB | mps | 97s
+[abl_w_only_nodw] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.212 knn=0.130 | 8.6 MB | mps | 97s
+[abl_w_only_stem] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.220 knn=0.131 | 8.6 MB | mps | 97s
+[abl_w_only_pw] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.212 knn=0.131 | 8.6 MB | mps | 97s
+[abl_w_only_head] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.219 knn=0.133 | 8.6 MB | mps | 97s
+[abl_dw_pt] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.234 knn=0.150 | 2.4 MB | cpu | 140s
+[abl_dw_pc] mobilenet_v2 s5: acc=0.9964 | FPR95 energy=0.199 knn=0.139 | 2.4 MB | cpu | 140s
+[abl_w_only_none] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.039 knn=0.025 | 16.1 MB | mps | 89s
+[abl_w_only_dw] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.041 knn=0.025 | 16.1 MB | mps | 89s
+[abl_w_only_nodw] mobilenet_v3_large s6: acc=0.9899 | FPR95 energy=0.064 knn=0.038 | 16.1 MB | mps | 89s
+[abl_w_only_stem] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.051 knn=0.031 | 16.1 MB | mps | 89s
+[abl_w_only_pw] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.045 knn=0.031 | 16.1 MB | mps | 89s
+[abl_w_only_se] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.044 knn=0.025 | 16.1 MB | mps | 89s
+[abl_w_only_head] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.039 knn=0.025 | 16.1 MB | mps | 89s
+[abl_dw_pt] mobilenet_v3_large s6: acc=0.9966 | FPR95 energy=0.052 knn=0.028 | 4.4 MB | cpu | 135s
+[abl_dw_pc] mobilenet_v3_large s6: acc=0.9933 | FPR95 energy=0.057 knn=0.033 | 4.3 MB | cpu | 135s
+[abl_w_only_none] mobilenet_v2 s6: acc=0.9933 | FPR95 energy=0.284 knn=0.026 | 8.6 MB | mps | 94s
+[abl_w_only_dw] mobilenet_v2 s6: acc=0.9866 | FPR95 energy=0.472 knn=0.041 | 8.6 MB | mps | 94s
+[abl_w_only_nodw] mobilenet_v2 s6: acc=0.9966 | FPR95 energy=0.238 knn=0.016 | 8.6 MB | mps | 94s
+[abl_w_only_stem] mobilenet_v2 s6: acc=0.9933 | FPR95 energy=0.290 knn=0.028 | 8.6 MB | mps | 94s
+[abl_w_only_pw] mobilenet_v2 s6: acc=0.9966 | FPR95 energy=0.243 knn=0.015 | 8.6 MB | mps | 94s
+[abl_w_only_head] mobilenet_v2 s6: acc=0.9933 | FPR95 energy=0.284 knn=0.026 | 8.6 MB | mps | 94s
+[abl_dw_pt] mobilenet_v2 s6: acc=0.9899 | FPR95 energy=0.448 knn=0.039 | 2.4 MB | cpu | 137s
+[abl_dw_pc] mobilenet_v2 s6: acc=0.9933 | FPR95 energy=0.267 knn=0.026 | 2.4 MB | cpu | 138s
+[abl_w_only_none] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.099 knn=0.075 | 16.1 MB | mps | 93s
+[abl_w_only_dw] mobilenet_v3_large s7: acc=0.9962 | FPR95 energy=0.148 knn=0.094 | 16.1 MB | mps | 93s
+[abl_w_only_nodw] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.199 knn=0.114 | 16.1 MB | mps | 93s
+[abl_w_only_stem] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.161 knn=0.099 | 16.1 MB | mps | 93s
+[abl_w_only_pw] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.133 knn=0.058 | 16.1 MB | mps | 93s
+[abl_w_only_se] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.105 knn=0.074 | 16.1 MB | mps | 93s
+[abl_w_only_head] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.098 knn=0.074 | 16.1 MB | mps | 93s
+[abl_dw_pt] mobilenet_v3_large s7: acc=0.9924 | FPR95 energy=0.181 knn=0.112 | 4.4 MB | cpu | 142s
+[abl_dw_pc] mobilenet_v3_large s7: acc=0.9848 | FPR95 energy=0.197 knn=0.122 | 4.3 MB | cpu | 137s
+[abl_w_only_none] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.297 knn=0.118 | 8.6 MB | mps | 98s
+[abl_w_only_dw] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.350 knn=0.138 | 8.6 MB | mps | 99s
+[abl_w_only_nodw] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.299 knn=0.121 | 8.6 MB | mps | 98s
+[abl_w_only_stem] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.303 knn=0.117 | 8.6 MB | mps | 98s
+[abl_w_only_pw] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.302 knn=0.123 | 8.6 MB | mps | 98s
+[abl_w_only_head] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.297 knn=0.118 | 8.6 MB | mps | 98s
+[abl_dw_pt] mobilenet_v2 s7: acc=0.9924 | FPR95 energy=0.329 knn=0.141 | 2.4 MB | cpu | 140s
+[abl_dw_pc] mobilenet_v2 s7: acc=0.9962 | FPR95 energy=0.283 knn=0.119 | 2.4 MB | cpu | 140s
+[abl_w_only_none] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.123 knn=0.091 | 16.1 MB | mps | 89s
+[abl_w_only_dw] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.127 knn=0.098 | 16.1 MB | mps | 89s
+[abl_w_only_nodw] mobilenet_v3_large s8: acc=0.9933 | FPR95 energy=0.149 knn=0.137 | 16.1 MB | mps | 89s
+[abl_w_only_stem] mobilenet_v3_large s8: acc=0.9933 | FPR95 energy=0.149 knn=0.125 | 16.1 MB | mps | 89s
+[abl_w_only_pw] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.132 knn=0.103 | 16.1 MB | mps | 89s
+[abl_w_only_se] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.114 knn=0.092 | 16.1 MB | mps | 89s
+[abl_w_only_head] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.125 knn=0.090 | 16.1 MB | mps | 89s
+[abl_dw_pt] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.115 knn=0.101 | 4.4 MB | cpu | 133s
+[abl_dw_pc] mobilenet_v3_large s8: acc=0.9966 | FPR95 energy=0.146 knn=0.105 | 4.3 MB | cpu | 136s
+[abl_w_only_none] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.079 knn=0.077 | 8.6 MB | mps | 95s
+[abl_w_only_dw] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.095 knn=0.067 | 8.6 MB | mps | 95s
+[abl_w_only_nodw] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.079 knn=0.071 | 8.6 MB | mps | 95s
+[abl_w_only_stem] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.085 knn=0.081 | 8.6 MB | mps | 95s
+[abl_w_only_pw] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.077 knn=0.068 | 8.6 MB | mps | 95s
+[abl_w_only_head] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.079 knn=0.077 | 8.6 MB | mps | 95s
+[abl_dw_pt] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.159 knn=0.076 | 2.4 MB | cpu | 139s
+[abl_dw_pc] mobilenet_v2 s8: acc=0.9966 | FPR95 energy=0.081 knn=0.076 | 2.4 MB | cpu | 139s
+[abl_w_only_none] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.060 knn=0.057 | 16.1 MB | mps | 89s
+[abl_w_only_dw] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.076 knn=0.079 | 16.1 MB | mps | 89s
+[abl_w_only_nodw] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.085 knn=0.061 | 16.1 MB | mps | 89s
+[abl_w_only_stem] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.062 knn=0.062 | 16.1 MB | mps | 89s
+[abl_w_only_pw] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.078 knn=0.059 | 16.1 MB | mps | 89s
+[abl_w_only_se] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.061 knn=0.053 | 16.1 MB | mps | 89s
+[abl_w_only_head] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.060 knn=0.059 | 16.1 MB | mps | 89s
+[abl_dw_pt] mobilenet_v3_large s9: acc=0.9901 | FPR95 energy=0.101 knn=0.094 | 4.4 MB | cpu | 135s
+[abl_dw_pc] mobilenet_v3_large s9: acc=0.9868 | FPR95 energy=0.082 knn=0.066 | 4.3 MB | cpu | 133s
+[abl_w_only_none] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.152 knn=0.080 | 8.6 MB | mps | 94s
+[abl_w_only_dw] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.159 knn=0.083 | 8.6 MB | mps | 94s
+[abl_w_only_nodw] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.150 knn=0.080 | 8.6 MB | mps | 94s
+[abl_w_only_stem] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.152 knn=0.079 | 8.6 MB | mps | 94s
+[abl_w_only_pw] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.157 knn=0.080 | 8.6 MB | mps | 94s
+[abl_w_only_head] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.152 knn=0.080 | 8.6 MB | mps | 94s
+[abl_dw_pt] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.159 knn=0.076 | 2.4 MB | cpu | 139s
+[abl_dw_pc] mobilenet_v2 s9: acc=0.9934 | FPR95 energy=0.157 knn=0.087 | 2.4 MB | cpu | 139s
+
+[ok] results_macro/results_ablation.csv
+
+######## Etapa 2: micro  (27/11 18:55)
+[info] torch 2.15.0 | engine INT8 = qnnpack | modelos FP32 em mps
+[abl_w_only_none] mobilenet_v3_large s0: acc=0.9730 | FPR95 energy=0.157 knn=0.197 | 16.3 MB | mps | 142s
+[abl_w_only_dw] mobilenet_v3_large s0: acc=0.9775 | FPR95 energy=0.188 knn=0.250 | 16.3 MB | mps | 139s
+[abl_w_only_nodw] mobilenet_v3_large s0: acc=0.9820 | FPR95 energy=0.196 knn=0.224 | 16.3 MB | mps | 139s
+[abl_w_only_stem] mobilenet_v3_large s0: acc=0.9775 | FPR95 energy=0.179 knn=0.211 | 16.3 MB | mps | 139s
+[abl_w_only_pw] mobilenet_v3_large s0: acc=0.9730 | FPR95 energy=0.175 knn=0.223 | 16.3 MB | mps | 139s
+[abl_w_only_se] mobilenet_v3_large s0: acc=0.9775 | FPR95 energy=0.165 knn=0.205 | 16.3 MB | mps | 139s
+[abl_w_only_head] mobilenet_v3_large s0: acc=0.9730 | FPR95 energy=0.157 knn=0.202 | 16.3 MB | mps | 139s
+[abl_dw_pt] mobilenet_v3_large s0: acc=0.9730 | FPR95 energy=0.230 knn=0.310 | 4.5 MB | cpu | 183s
+[abl_dw_pc] mobilenet_v3_large s0: acc=0.9820 | FPR95 energy=0.166 knn=0.229 | 4.3 MB | cpu | 184s
+[abl_w_only_none] mobilenet_v2 s0: acc=0.9910 | FPR95 energy=0.113 knn=0.126 | 8.7 MB | mps | 145s
+[abl_w_only_dw] mobilenet_v2 s0: acc=0.9865 | FPR95 energy=0.106 knn=0.106 | 8.7 MB | mps | 144s
+[abl_w_only_nodw] mobilenet_v2 s0: acc=0.9910 | FPR95 energy=0.129 knn=0.129 | 8.7 MB | mps | 144s
+[abl_w_only_stem] mobilenet_v2 s0: acc=0.9910 | FPR95 energy=0.109 knn=0.124 | 8.7 MB | mps | 144s
+[abl_w_only_pw] mobilenet_v2 s0: acc=0.9910 | FPR95 energy=0.130 knn=0.137 | 8.7 MB | mps | 144s
+[abl_w_only_head] mobilenet_v2 s0: acc=0.9910 | FPR95 energy=0.114 knn=0.126 | 8.7 MB | mps | 144s
+[abl_dw_pt] mobilenet_v2 s0: acc=0.9865 | FPR95 energy=0.113 knn=0.093 | 2.5 MB | cpu | 181s
+[abl_dw_pc] mobilenet_v2 s0: acc=0.9910 | FPR95 energy=0.083 knn=0.112 | 2.4 MB | cpu | 181s
+[abl_w_only_none] mobilenet_v3_large s1: acc=0.9910 | FPR95 energy=0.078 knn=0.459 | 16.3 MB | mps | 141s
+[abl_w_only_dw] mobilenet_v3_large s1: acc=0.9865 | FPR95 energy=0.103 knn=0.475 | 16.3 MB | mps | 140s
+[abl_w_only_nodw] mobilenet_v3_large s1: acc=0.9865 | FPR95 energy=0.113 knn=0.472 | 16.3 MB | mps | 140s
+[abl_w_only_stem] mobilenet_v3_large s1: acc=0.9910 | FPR95 energy=0.078 knn=0.451 | 16.3 MB | mps | 140s
+[abl_w_only_pw] mobilenet_v3_large s1: acc=0.9820 | FPR95 energy=0.112 knn=0.489 | 16.3 MB | mps | 141s
+[abl_w_only_se] mobilenet_v3_large s1: acc=0.9910 | FPR95 energy=0.078 knn=0.442 | 16.3 MB | mps | 140s
+[abl_w_only_head] mobilenet_v3_large s1: acc=0.9910 | FPR95 energy=0.076 knn=0.463 | 16.3 MB | mps | 140s
+[abl_dw_pt] mobilenet_v3_large s1: acc=0.9910 | FPR95 energy=0.123 knn=0.521 | 4.5 MB | cpu | 179s
+[abl_dw_pc] mobilenet_v3_large s1: acc=0.9865 | FPR95 energy=0.102 knn=0.512 | 4.3 MB | cpu | 184s
+[abl_w_only_none] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.218 knn=0.272 | 8.7 MB | mps | 145s
+[abl_w_only_dw] mobilenet_v2 s1: acc=0.9910 | FPR95 energy=0.359 knn=0.336 | 8.7 MB | mps | 144s
+[abl_w_only_nodw] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.207 knn=0.255 | 8.7 MB | mps | 144s
+[abl_w_only_stem] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.219 knn=0.272 | 8.7 MB | mps | 144s
+[abl_w_only_pw] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.205 knn=0.253 | 8.7 MB | mps | 144s
+[abl_w_only_head] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.216 knn=0.272 | 8.7 MB | mps | 143s
+[abl_dw_pt] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.324 knn=0.302 | 2.5 MB | cpu | 181s
+[abl_dw_pc] mobilenet_v2 s1: acc=0.9955 | FPR95 energy=0.182 knn=0.330 | 2.4 MB | cpu | 181s
+[abl_w_only_none] mobilenet_v3_large s2: acc=0.9820 | FPR95 energy=0.155 knn=0.354 | 16.3 MB | mps | 141s
+[abl_w_only_dw] mobilenet_v3_large s2: acc=0.9820 | FPR95 energy=0.155 knn=0.302 | 16.3 MB | mps | 140s
+[abl_w_only_nodw] mobilenet_v3_large s2: acc=0.9775 | FPR95 energy=0.173 knn=0.494 | 16.3 MB | mps | 140s
+[abl_w_only_stem] mobilenet_v3_large s2: acc=0.9820 | FPR95 energy=0.171 knn=0.309 | 16.3 MB | mps | 140s
+[abl_w_only_pw] mobilenet_v3_large s2: acc=0.9775 | FPR95 energy=0.187 knn=0.377 | 16.3 MB | mps | 140s
+[abl_w_only_se] mobilenet_v3_large s2: acc=0.9820 | FPR95 energy=0.162 knn=0.318 | 16.3 MB | mps | 140s
+[abl_w_only_head] mobilenet_v3_large s2: acc=0.9820 | FPR95 energy=0.158 knn=0.353 | 16.3 MB | mps | 140s
+[abl_dw_pt] mobilenet_v3_large s2: acc=0.9775 | FPR95 energy=0.185 knn=0.294 | 4.5 MB | cpu | 180s
+[abl_dw_pc] mobilenet_v3_large s2: acc=0.9775 | FPR95 energy=0.185 knn=0.371 | 4.3 MB | cpu | 183s
+[abl_w_only_none] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.076 knn=0.209 | 8.7 MB | mps | 144s
+[abl_w_only_dw] mobilenet_v2 s2: acc=0.9865 | FPR95 energy=0.114 knn=0.155 | 8.7 MB | mps | 144s
+[abl_w_only_nodw] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.076 knn=0.222 | 8.7 MB | mps | 144s
+[abl_w_only_stem] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.078 knn=0.208 | 8.7 MB | mps | 144s
+[abl_w_only_pw] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.076 knn=0.223 | 8.7 MB | mps | 144s
+[abl_w_only_head] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.077 knn=0.210 | 8.7 MB | mps | 143s
+[abl_dw_pt] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.084 knn=0.295 | 2.5 MB | cpu | 181s
+[abl_dw_pc] mobilenet_v2 s2: acc=0.9820 | FPR95 energy=0.076 knn=0.147 | 2.4 MB | cpu | 182s
+[abl_w_only_none] mobilenet_v3_large s3: acc=0.9910 | FPR95 energy=0.084 knn=0.159 | 16.3 MB | mps | 141s
+[abl_w_only_dw] mobilenet_v3_large s3: acc=0.9865 | FPR95 energy=0.146 knn=0.129 | 16.3 MB | mps | 140s
+[abl_w_only_nodw] mobilenet_v3_large s3: acc=0.9955 | FPR95 energy=0.116 knn=0.158 | 16.3 MB | mps | 140s
+[abl_w_only_stem] mobilenet_v3_large s3: acc=0.9910 | FPR95 energy=0.087 knn=0.155 | 16.3 MB | mps | 140s
+[abl_w_only_pw] mobilenet_v3_large s3: acc=0.9955 | FPR95 energy=0.103 knn=0.181 | 16.3 MB | mps | 140s
+[abl_w_only_se] mobilenet_v3_large s3: acc=0.9910 | FPR95 energy=0.092 knn=0.161 | 16.3 MB | mps | 140s
+[abl_w_only_head] mobilenet_v3_large s3: acc=0.9910 | FPR95 energy=0.080 knn=0.165 | 16.3 MB | mps | 140s
+[abl_dw_pt] mobilenet_v3_large s3: acc=0.9820 | FPR95 energy=0.196 knn=0.146 | 4.5 MB | cpu | 179s
+[abl_dw_pc] mobilenet_v3_large s3: acc=0.9955 | FPR95 energy=0.138 knn=0.275 | 4.3 MB | cpu | 184s
+[abl_w_only_none] mobilenet_v2 s3: acc=0.9910 | FPR95 energy=0.067 knn=0.138 | 8.7 MB | mps | 145s
+[abl_w_only_dw] mobilenet_v2 s3: acc=0.9865 | FPR95 energy=0.050 knn=0.169 | 8.7 MB | mps | 144s
+[abl_w_only_nodw] mobilenet_v2 s3: acc=0.9865 | FPR95 energy=0.113 knn=0.136 | 8.7 MB | mps | 144s
+[abl_w_only_stem] mobilenet_v2 s3: acc=0.9910 | FPR95 energy=0.067 knn=0.129 | 8.7 MB | mps | 144s
+[abl_w_only_pw] mobilenet_v2 s3: acc=0.9865 | FPR95 energy=0.104 knn=0.145 | 8.7 MB | mps | 143s
+[abl_w_only_head] mobilenet_v2 s3: acc=0.9910 | FPR95 energy=0.067 knn=0.138 | 8.7 MB | mps | 143s
+[abl_dw_pt] mobilenet_v2 s3: acc=0.9910 | FPR95 energy=0.061 knn=0.134 | 2.5 MB | cpu | 180s
+[abl_dw_pc] mobilenet_v2 s3: acc=0.9865 | FPR95 energy=0.114 knn=0.168 | 2.4 MB | cpu | 180s
+[abl_w_only_none] mobilenet_v3_large s4: acc=0.9910 | FPR95 energy=0.115 knn=0.487 | 16.3 MB | mps | 139s
+[abl_w_only_dw] mobilenet_v3_large s4: acc=0.9910 | FPR95 energy=0.142 knn=0.512 | 16.3 MB | mps | 139s
+[abl_w_only_nodw] mobilenet_v3_large s4: acc=0.9865 | FPR95 energy=0.193 knn=0.471 | 16.3 MB | mps | 139s
+[abl_w_only_stem] mobilenet_v3_large s4: acc=0.9910 | FPR95 energy=0.135 knn=0.487 | 16.3 MB | mps | 139s
+[abl_w_only_pw] mobilenet_v3_large s4: acc=0.9910 | FPR95 energy=0.160 knn=0.453 | 16.3 MB | mps | 139s
+[abl_w_only_se] mobilenet_v3_large s4: acc=0.9910 | FPR95 energy=0.119 knn=0.479 | 16.3 MB | mps | 139s
+[abl_w_only_head] mobilenet_v3_large s4: acc=0.9910 | FPR95 energy=0.115 knn=0.491 | 16.3 MB | mps | 140s
+[abl_dw_pt] mobilenet_v3_large s4: acc=0.9820 | FPR95 energy=0.175 knn=0.546 | 4.5 MB | cpu | 179s
+[abl_dw_pc] mobilenet_v3_large s4: acc=0.9955 | FPR95 energy=0.171 knn=0.440 | 4.3 MB | cpu | 184s
+[abl_w_only_none] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.115 knn=0.261 | 8.7 MB | mps | 144s
+[abl_w_only_dw] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.095 knn=0.294 | 8.7 MB | mps | 144s
+[abl_w_only_nodw] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.118 knn=0.271 | 8.7 MB | mps | 144s
+[abl_w_only_stem] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.121 knn=0.265 | 8.7 MB | mps | 145s
+[abl_w_only_pw] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.114 knn=0.267 | 8.7 MB | mps | 144s
+[abl_w_only_head] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.115 knn=0.261 | 8.7 MB | mps | 144s
+[abl_dw_pt] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.113 knn=0.278 | 2.5 MB | cpu | 181s
+[abl_dw_pc] mobilenet_v2 s4: acc=0.9955 | FPR95 energy=0.108 knn=0.268 | 2.4 MB | cpu | 181s
+[abl_w_only_none] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.063 knn=0.171 | 16.3 MB | mps | 140s
+[abl_w_only_dw] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.089 knn=0.249 | 16.3 MB | mps | 140s
+[abl_w_only_nodw] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.079 knn=0.185 | 16.3 MB | mps | 140s
+[abl_w_only_stem] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.062 knn=0.190 | 16.3 MB | mps | 140s
+[abl_w_only_pw] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.061 knn=0.226 | 16.3 MB | mps | 140s
+[abl_w_only_se] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.064 knn=0.168 | 16.3 MB | mps | 140s
+[abl_w_only_head] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.062 knn=0.173 | 16.3 MB | mps | 140s
+[abl_dw_pt] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.072 knn=0.254 | 4.5 MB | cpu | 182s
+[abl_dw_pc] mobilenet_v3_large s5: acc=0.9955 | FPR95 energy=0.093 knn=0.237 | 4.3 MB | cpu | 180s
+[abl_w_only_none] mobilenet_v2 s5: acc=0.9865 | FPR95 energy=0.063 knn=0.054 | 8.7 MB | mps | 144s
+[abl_w_only_dw] mobilenet_v2 s5: acc=0.9820 | FPR95 energy=0.083 knn=0.065 | 8.7 MB | mps | 145s
+[abl_w_only_nodw] mobilenet_v2 s5: acc=0.9910 | FPR95 energy=0.069 knn=0.059 | 8.7 MB | mps | 144s
+[abl_w_only_stem] mobilenet_v2 s5: acc=0.9865 | FPR95 energy=0.067 knn=0.054 | 8.7 MB | mps | 143s
+[abl_w_only_pw] mobilenet_v2 s5: acc=0.9910 | FPR95 energy=0.066 knn=0.053 | 8.7 MB | mps | 144s
+[abl_w_only_head] mobilenet_v2 s5: acc=0.9865 | FPR95 energy=0.063 knn=0.053 | 8.7 MB | mps | 144s
+[abl_dw_pt] mobilenet_v2 s5: acc=0.9775 | FPR95 energy=0.104 knn=0.070 | 2.5 MB | cpu | 181s
+[abl_dw_pc] mobilenet_v2 s5: acc=0.9820 | FPR95 energy=0.087 knn=0.077 | 2.4 MB | cpu | 182s
+[abl_w_only_none] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.016 knn=0.156 | 16.3 MB | mps | 140s
+[abl_w_only_dw] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.045 knn=0.164 | 16.3 MB | mps | 139s
+[abl_w_only_nodw] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.034 knn=0.140 | 16.3 MB | mps | 139s
+[abl_w_only_stem] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.019 knn=0.147 | 16.3 MB | mps | 139s
+[abl_w_only_pw] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.033 knn=0.149 | 16.3 MB | mps | 139s
+[abl_w_only_se] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.019 knn=0.156 | 16.3 MB | mps | 139s
+[abl_w_only_head] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.015 knn=0.157 | 16.3 MB | mps | 139s
+[abl_dw_pt] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.073 knn=0.183 | 4.5 MB | cpu | 179s
+[abl_dw_pc] mobilenet_v3_large s6: acc=0.9910 | FPR95 energy=0.042 knn=0.144 | 4.3 MB | cpu | 179s
+[abl_w_only_none] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.031 knn=0.096 | 8.7 MB | mps | 144s
+[abl_w_only_dw] mobilenet_v2 s6: acc=0.9910 | FPR95 energy=0.043 knn=0.124 | 8.7 MB | mps | 143s
+[abl_w_only_nodw] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.037 knn=0.115 | 8.7 MB | mps | 143s
+[abl_w_only_stem] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.029 knn=0.098 | 8.7 MB | mps | 143s
+[abl_w_only_pw] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.037 knn=0.111 | 8.7 MB | mps | 143s
+[abl_w_only_head] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.031 knn=0.096 | 8.7 MB | mps | 143s
+[abl_dw_pt] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.046 knn=0.100 | 2.5 MB | cpu | 180s
+[abl_dw_pc] mobilenet_v2 s6: acc=0.9955 | FPR95 energy=0.039 knn=0.121 | 2.4 MB | cpu | 181s
+[abl_w_only_none] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.104 knn=0.354 | 16.3 MB | mps | 140s
+[abl_w_only_dw] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.125 knn=0.404 | 16.3 MB | mps | 139s
+[abl_w_only_nodw] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.104 knn=0.336 | 16.3 MB | mps | 139s
+[abl_w_only_stem] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.111 knn=0.344 | 16.3 MB | mps | 139s
+[abl_w_only_pw] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.092 knn=0.323 | 16.3 MB | mps | 139s
+[abl_w_only_se] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.104 knn=0.346 | 16.3 MB | mps | 139s
+[abl_w_only_head] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.099 knn=0.356 | 16.3 MB | mps | 139s
+[abl_dw_pt] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.129 knn=0.377 | 4.5 MB | cpu | 179s
+[abl_dw_pc] mobilenet_v3_large s7: acc=0.9955 | FPR95 energy=0.131 knn=0.390 | 4.3 MB | cpu | 183s
+[abl_w_only_none] mobilenet_v2 s7: acc=0.9910 | FPR95 energy=0.079 knn=0.195 | 8.7 MB | mps | 143s
+[abl_w_only_dw] mobilenet_v2 s7: acc=0.9955 | FPR95 energy=0.104 knn=0.273 | 8.7 MB | mps | 143s
+[abl_w_only_nodw] mobilenet_v2 s7: acc=0.9910 | FPR95 energy=0.088 knn=0.177 | 8.7 MB | mps | 143s
+[abl_w_only_stem] mobilenet_v2 s7: acc=0.9910 | FPR95 energy=0.079 knn=0.195 | 8.7 MB | mps | 143s
+[abl_w_only_pw] mobilenet_v2 s7: acc=0.9910 | FPR95 energy=0.087 knn=0.177 | 8.7 MB | mps | 143s
+[abl_w_only_head] mobilenet_v2 s7: acc=0.9910 | FPR95 energy=0.082 knn=0.195 | 8.7 MB | mps | 143s
+[abl_dw_pt] mobilenet_v2 s7: acc=0.9955 | FPR95 energy=0.178 knn=0.262 | 2.5 MB | cpu | 182s
+[abl_dw_pc] mobilenet_v2 s7: acc=0.9910 | FPR95 energy=0.071 knn=0.188 | 2.4 MB | cpu | 181s
+[abl_w_only_none] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.076 knn=0.195 | 16.3 MB | mps | 139s
+[abl_w_only_dw] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.073 knn=0.245 | 16.3 MB | mps | 139s
+[abl_w_only_nodw] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.078 knn=0.215 | 16.3 MB | mps | 139s
+[abl_w_only_stem] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.096 knn=0.207 | 16.3 MB | mps | 139s
+[abl_w_only_pw] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.079 knn=0.198 | 16.3 MB | mps | 139s
+[abl_w_only_se] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.079 knn=0.196 | 16.3 MB | mps | 139s
+[abl_w_only_head] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.076 knn=0.198 | 16.3 MB | mps | 139s
+[abl_dw_pt] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.162 knn=0.197 | 4.5 MB | cpu | 179s
+[abl_dw_pc] mobilenet_v3_large s8: acc=1.0000 | FPR95 energy=0.105 knn=0.220 | 4.3 MB | cpu | 183s
+[abl_w_only_none] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.075 knn=0.079 | 8.7 MB | mps | 144s
+[abl_w_only_dw] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.152 knn=0.097 | 8.7 MB | mps | 143s
+[abl_w_only_nodw] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.080 knn=0.084 | 8.7 MB | mps | 143s
+[abl_w_only_stem] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.076 knn=0.078 | 8.7 MB | mps | 143s
+[abl_w_only_pw] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.079 knn=0.084 | 8.7 MB | mps | 143s
+[abl_w_only_head] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.073 knn=0.079 | 8.7 MB | mps | 143s
+[abl_dw_pt] mobilenet_v2 s8: acc=1.0000 | FPR95 energy=0.133 knn=0.090 | 2.5 MB | cpu | 180s
+[abl_dw_pc] mobilenet_v2 s8: acc=0.9955 | FPR95 energy=0.084 knn=0.106 | 2.4 MB | cpu | 180s
+[abl_w_only_none] mobilenet_v3_large s9: acc=0.9954 | FPR95 energy=0.032 knn=0.131 | 16.3 MB | mps | 139s
+[abl_w_only_dw] mobilenet_v3_large s9: acc=0.9954 | FPR95 energy=0.055 knn=0.151 | 16.3 MB | mps | 139s
+[abl_w_only_nodw] mobilenet_v3_large s9: acc=1.0000 | FPR95 energy=0.046 knn=0.136 | 16.3 MB | mps | 139s
+[abl_w_only_stem] mobilenet_v3_large s9: acc=1.0000 | FPR95 energy=0.035 knn=0.121 | 16.3 MB | mps | 138s
+[abl_w_only_pw] mobilenet_v3_large s9: acc=1.0000 | FPR95 energy=0.034 knn=0.132 | 16.3 MB | mps | 139s
+[abl_w_only_se] mobilenet_v3_large s9: acc=0.9954 | FPR95 energy=0.040 knn=0.134 | 16.3 MB | mps | 138s
+[abl_w_only_head] mobilenet_v3_large s9: acc=0.9954 | FPR95 energy=0.035 knn=0.137 | 16.3 MB | mps | 138s
+[abl_dw_pt] mobilenet_v3_large s9: acc=1.0000 | FPR95 energy=0.051 knn=0.151 | 4.5 MB | cpu | 178s
+[abl_dw_pc] mobilenet_v3_large s9: acc=1.0000 | FPR95 energy=0.053 knn=0.184 | 4.3 MB | cpu | 178s
+[abl_w_only_none] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.005 knn=0.021 | 8.7 MB | mps | 143s
+[abl_w_only_dw] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.006 knn=0.034 | 8.7 MB | mps | 143s
+[abl_w_only_nodw] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.009 knn=0.026 | 8.7 MB | mps | 143s
+[abl_w_only_stem] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.006 knn=0.022 | 8.7 MB | mps | 143s
+[abl_w_only_pw] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.009 knn=0.023 | 8.7 MB | mps | 142s
+[abl_w_only_head] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.005 knn=0.021 | 8.7 MB | mps | 142s
+[abl_dw_pt] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.015 knn=0.034 | 2.5 MB | cpu | 180s
+[abl_dw_pc] mobilenet_v2 s9: acc=0.9954 | FPR95 energy=0.006 knn=0.021 | 2.4 MB | cpu | 180s
+
+[ok] results_micro/results_ablation.csv
+
+######## Etapa 3: analise  (28/11 02:02)
+
+=== Delta FPR@95 (pp) contra FP32, energy, media de 10 sementes (* p<0,05) ===
+dataset                                                                macro                           micro             
+backbone                                                  mobilenet_v3_large mobilenet_v2 mobilenet_v3_large mobilenet_v2
+config                                                                                                                   
+INT8, por tensor em tudo (padrao)                                      +7.4*        +2.2*              +7.4*        +2.8*
+INT8, por tensor so nas depthwise                                      +5.2*        +2.8               +5.2*        +3.2*
+INT8, por canal so nas depthwise                                       +4.2*        -0.5               +3.0*        +0.1 
+INT8, por canal em tudo                                                +2.0*        -0.3               +1.3*        -0.2 
+so pesos, por tensor em tudo                                           +5.9*        +2.9               +5.5*        +3.1 
+so pesos, por tensor so nas depthwise                                  +3.1*        +3.4*              +2.4*        +2.7 
+so pesos, por tensor menos nas depthwise                               +3.0*        -0.6               +2.5*        +0.8 
+so pesos, por tensor so na conv de entrada                             +1.8*        +0.0               +0.9*        +0.1 
+so pesos, por tensor so nas pointwise 1x1                              +1.3         -0.3               +1.5*        +0.7 
+so pesos, por tensor so no squeeze-excitation                          -0.0           NaN              +0.4*          NaN
+so pesos, por tensor so na ultima conv e no classificador              +0.0         +0.0               -0.1         +0.0 
+nenhum peso quantizado (FP32 no dispositivo dos so-pesos)              +0.0         +0.0               +0.0         +0.0 
+
+=== Delta FPR@95 (pp) contra FP32, knn, media de 10 sementes (* p<0,05) ===
+dataset                                                                macro                           micro             
+backbone                                                  mobilenet_v3_large mobilenet_v2 mobilenet_v3_large mobilenet_v2
+config                                                                                                                   
+INT8, por tensor em tudo (padrao)                                      +2.8*        +0.1               +4.8*        +2.1*
+INT8, por tensor so nas depthwise                                      +1.7*        +0.2               +3.1         +2.0 
+INT8, por canal so nas depthwise                                       +1.2         +0.0               +3.4*        +0.9 
+INT8, por canal em tudo                                                +0.1         +0.2               -0.5         +0.5 
+so pesos, por tensor em tudo                                           +3.2*        +0.2               +3.6*        +1.9 
+so pesos, por tensor so nas depthwise                                  +1.2*        +0.3               +2.2         +2.0 
+so pesos, por tensor menos nas depthwise                               +1.4         -0.3*              +1.7         +0.2 
+so pesos, por tensor so na conv de entrada                             +1.1*        -0.1               -0.4         -0.0 
+so pesos, por tensor so nas pointwise 1x1                              +0.5         -0.4*              +0.9         +0.2 
+so pesos, por tensor so no squeeze-excitation                          +0.1           NaN              -0.6           NaN
+so pesos, por tensor so na ultima conv e no classificador              -0.0         +0.0               +0.3*        +0.0 
+nenhum peso quantizado (FP32 no dispositivo dos so-pesos)              +0.0         +0.0               +0.0         +0.0 
+
+[ok] results_dw/dw_isolation.csv
+
+[ok] fim: 28/11 02:02. Log em results_macro/run_exp6_20261127_1401.log

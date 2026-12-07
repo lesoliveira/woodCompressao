@@ -1,0 +1,870 @@
+
+######## Etapa 1: cascas: FP32, PTQ por tensor e PTQ por canal  (28/11 16:55)
+[info] torch 2.15.0 | treino em mps | engine INT8 = qnnpack
+[info] bark: 16 especies, 2803 imagens
+[cache] redimensionando 2803 imagens para lado menor 768 em /Users/lesoliveira/Documents/FSR/cache/short768_exif
+[cache] 200/2803
+[cache] 400/2803
+[cache] 600/2803
+[cache] 800/2803
+[cache] 1000/2803
+[cache] 1200/2803
+[cache] 1400/2803
+[cache] 1600/2803
+[cache] 1800/2803
+[cache] 2000/2803
+[cache] 2200/2803
+[cache] 2400/2803
+[cache] 2600/2803
+[cache] 2800/2803
+
+=== semente 0: 8 conhecidas, 8 desconhecidas | treino 861, val 288, teste 272+1382 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.2618 val_acc=0.6458 (35s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.4133 val_acc=0.7465 (34s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.2904 val_acc=0.6146 (34s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2634 val_acc=0.6944 (34s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2165 val_acc=0.8472 (34s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1658 val_acc=0.8090 (34s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1527 val_acc=0.7535 (34s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1318 val_acc=0.8368 (34s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1307 val_acc=0.8229 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.1149 val_acc=0.8368 (34s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0966 val_acc=0.8264 (34s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0766 val_acc=0.8889 (34s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0645 val_acc=0.8785 (34s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0656 val_acc=0.8958 (34s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0511 val_acc=0.8889 (34s)
+[fp32] mobilenet_v3_large val_acc=0.8958 (8.5 min)
+[fp32] mobilenet_v3_large s0: acc=0.9301 | melhor AUROC=0.8423 (knn) | 16.3 MB | 107 ms/img | 312s
+[ptq_int8] mobilenet_v3_large s0: acc=0.7831 | melhor AUROC=0.7607 (knn) | 4.2 MB | 19 ms/img | 103s
+[ptq_int8_pc] mobilenet_v3_large s0: acc=0.9154 | melhor AUROC=0.8195 (knn) | 4.5 MB | 19 ms/img | 105s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.1258 val_acc=0.6215 (38s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.6738 val_acc=0.5729 (38s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5446 val_acc=0.7014 (38s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4700 val_acc=0.7743 (38s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3772 val_acc=0.7951 (38s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3616 val_acc=0.7674 (38s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3006 val_acc=0.7465 (38s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2670 val_acc=0.8021 (38s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2264 val_acc=0.8438 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.1799 val_acc=0.8229 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1415 val_acc=0.8715 (38s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1193 val_acc=0.8854 (38s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.1132 val_acc=0.8819 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0871 val_acc=0.8924 (38s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0806 val_acc=0.8889 (38s)
+[fp32] mobilenet_v2 val_acc=0.8924 (9.5 min)
+[fp32] mobilenet_v2 s0: acc=0.9118 | melhor AUROC=0.8814 (knn) | 8.8 MB | 64 ms/img | 203s
+[ptq_int8] mobilenet_v2 s0: acc=0.9154 | melhor AUROC=0.8777 (knn) | 2.2 MB | 22 ms/img | 109s
+[ptq_int8_pc] mobilenet_v2 s0: acc=0.8971 | melhor AUROC=0.8804 (knn) | 2.5 MB | 22 ms/img | 107s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.4691 val_acc=0.5972 (44s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.7364 val_acc=0.6875 (44s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.5671 val_acc=0.7465 (44s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.4227 val_acc=0.7222 (44s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.3261 val_acc=0.8229 (44s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3089 val_acc=0.6979 (44s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2463 val_acc=0.8438 (44s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2355 val_acc=0.8438 (44s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.2107 val_acc=0.8264 (44s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.1941 val_acc=0.8576 (44s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1448 val_acc=0.8750 (44s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1312 val_acc=0.8819 (44s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1319 val_acc=0.8785 (45s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.0949 val_acc=0.8750 (44s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1134 val_acc=0.8646 (44s)
+[fp32] efficientnet_lite0 val_acc=0.8819 (11.1 min)
+[fp32] efficientnet_lite0 s0: acc=0.9044 | melhor AUROC=0.8130 (knn) | 13.2 MB | 210 ms/img | 575s
+[ptq_int8] efficientnet_lite0 s0: acc=0.8493 | melhor AUROC=0.8117 (knn) | 3.3 MB | 27 ms/img | 139s
+[ptq_int8_pc] efficientnet_lite0 s0: acc=0.9007 | melhor AUROC=0.8154 (knn) | 3.7 MB | 27 ms/img | 137s
+  [fp32 resnet18] epoca 1/15 loss=1.1107 val_acc=0.5972 (38s)
+  [fp32 resnet18] epoca 2/15 loss=0.5993 val_acc=0.6875 (37s)
+  [fp32 resnet18] epoca 3/15 loss=0.4442 val_acc=0.7222 (37s)
+  [fp32 resnet18] epoca 4/15 loss=0.3975 val_acc=0.7118 (37s)
+  [fp32 resnet18] epoca 5/15 loss=0.3464 val_acc=0.8160 (37s)
+  [fp32 resnet18] epoca 6/15 loss=0.2794 val_acc=0.8785 (37s)
+  [fp32 resnet18] epoca 7/15 loss=0.2688 val_acc=0.7882 (37s)
+  [fp32 resnet18] epoca 8/15 loss=0.2120 val_acc=0.7812 (37s)
+  [fp32 resnet18] epoca 9/15 loss=0.1379 val_acc=0.8507 (37s)
+  [fp32 resnet18] epoca 10/15 loss=0.1568 val_acc=0.8264 (37s)
+  [fp32 resnet18] epoca 11/15 loss=0.1559 val_acc=0.8681 (37s)
+  [fp32 resnet18] epoca 12/15 loss=0.1005 val_acc=0.8993 (37s)
+  [fp32 resnet18] epoca 13/15 loss=0.0908 val_acc=0.8854 (37s)
+  [fp32 resnet18] epoca 14/15 loss=0.0799 val_acc=0.8750 (37s)
+  [fp32 resnet18] epoca 15/15 loss=0.0684 val_acc=0.8715 (37s)
+[fp32] resnet18 val_acc=0.8993 (9.3 min)
+[fp32] resnet18 s0: acc=0.9191 | melhor AUROC=0.8381 (maxlogit) | 42.7 MB | 68 ms/img | 198s
+[ptq_int8] resnet18 s0: acc=0.9118 | melhor AUROC=0.8362 (maxlogit) | 10.7 MB | 105 ms/img | 297s
+[ptq_int8_pc] resnet18 s0: acc=0.9154 | melhor AUROC=0.8398 (maxlogit) | 10.8 MB | 99 ms/img | 292s
+
+=== semente 1: 8 conhecidas, 8 desconhecidas | treino 832, val 264, teste 283+1424 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.3250 val_acc=0.3636 (34s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.4624 val_acc=0.7652 (33s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.3487 val_acc=0.7841 (33s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2608 val_acc=0.7462 (33s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2209 val_acc=0.8750 (33s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1758 val_acc=0.9015 (33s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1672 val_acc=0.8750 (33s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1392 val_acc=0.8750 (33s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1222 val_acc=0.8333 (33s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.0992 val_acc=0.8939 (33s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0940 val_acc=0.9167 (33s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0824 val_acc=0.9318 (33s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0693 val_acc=0.9129 (33s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0556 val_acc=0.9129 (33s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0694 val_acc=0.9129 (33s)
+[fp32] mobilenet_v3_large val_acc=0.9318 (8.3 min)
+[fp32] mobilenet_v3_large s1: acc=0.8940 | melhor AUROC=0.8566 (knn) | 16.3 MB | 107 ms/img | 314s
+[ptq_int8] mobilenet_v3_large s1: acc=0.8587 | melhor AUROC=0.8459 (knn) | 4.2 MB | 19 ms/img | 107s
+[ptq_int8_pc] mobilenet_v3_large s1: acc=0.8799 | melhor AUROC=0.8413 (knn) | 4.5 MB | 19 ms/img | 104s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.1432 val_acc=0.6553 (38s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.7094 val_acc=0.6364 (37s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5992 val_acc=0.8144 (37s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4877 val_acc=0.7538 (37s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.4369 val_acc=0.8220 (37s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3740 val_acc=0.8598 (37s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3279 val_acc=0.7992 (37s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2787 val_acc=0.8636 (37s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2357 val_acc=0.8939 (37s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.2178 val_acc=0.8864 (37s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1649 val_acc=0.9167 (37s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1287 val_acc=0.9053 (37s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.1073 val_acc=0.9318 (37s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0935 val_acc=0.9205 (37s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0828 val_acc=0.9242 (37s)
+[fp32] mobilenet_v2 val_acc=0.9318 (9.3 min)
+[fp32] mobilenet_v2 s1: acc=0.9117 | melhor AUROC=0.8139 (maxlogit) | 8.8 MB | 64 ms/img | 206s
+[ptq_int8] mobilenet_v2 s1: acc=0.9152 | melhor AUROC=0.8157 (maxlogit) | 2.2 MB | 22 ms/img | 117s
+[ptq_int8_pc] mobilenet_v2 s1: acc=0.9117 | melhor AUROC=0.8166 (maxlogit) | 2.5 MB | 22 ms/img | 125s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.5968 val_acc=0.7008 (44s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.8508 val_acc=0.8144 (43s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.5938 val_acc=0.8333 (43s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.4965 val_acc=0.8295 (43s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.4175 val_acc=0.8523 (43s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3698 val_acc=0.8598 (43s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2985 val_acc=0.8902 (43s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2629 val_acc=0.8523 (43s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.2419 val_acc=0.8826 (43s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.2083 val_acc=0.9053 (43s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1926 val_acc=0.8826 (44s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1567 val_acc=0.8712 (43s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1360 val_acc=0.9015 (43s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1443 val_acc=0.9091 (43s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1478 val_acc=0.8977 (43s)
+[fp32] efficientnet_lite0 val_acc=0.9091 (10.8 min)
+[fp32] efficientnet_lite0 s1: acc=0.8905 | melhor AUROC=0.8274 (energy) | 13.2 MB | 251 ms/img | 637s
+[ptq_int8] efficientnet_lite0 s1: acc=0.5477 | melhor AUROC=0.7661 (knn) | 3.3 MB | 28 ms/img | 161s
+[ptq_int8_pc] efficientnet_lite0 s1: acc=0.8905 | melhor AUROC=0.8235 (maxlogit) | 3.7 MB | 29 ms/img | 159s
+  [fp32 resnet18] epoca 1/15 loss=1.1502 val_acc=0.6477 (37s)
+  [fp32 resnet18] epoca 2/15 loss=0.6063 val_acc=0.7841 (36s)
+  [fp32 resnet18] epoca 3/15 loss=0.4885 val_acc=0.7386 (36s)
+  [fp32 resnet18] epoca 4/15 loss=0.4331 val_acc=0.7689 (36s)
+  [fp32 resnet18] epoca 5/15 loss=0.3383 val_acc=0.7197 (36s)
+  [fp32 resnet18] epoca 6/15 loss=0.3193 val_acc=0.8788 (36s)
+  [fp32 resnet18] epoca 7/15 loss=0.2670 val_acc=0.8788 (36s)
+  [fp32 resnet18] epoca 8/15 loss=0.2383 val_acc=0.8106 (36s)
+  [fp32 resnet18] epoca 9/15 loss=0.2044 val_acc=0.8485 (36s)
+  [fp32 resnet18] epoca 10/15 loss=0.1521 val_acc=0.8788 (36s)
+  [fp32 resnet18] epoca 11/15 loss=0.1414 val_acc=0.8826 (36s)
+  [fp32 resnet18] epoca 12/15 loss=0.1201 val_acc=0.9053 (36s)
+  [fp32 resnet18] epoca 13/15 loss=0.0875 val_acc=0.9015 (36s)
+  [fp32 resnet18] epoca 14/15 loss=0.0718 val_acc=0.8977 (36s)
+  [fp32 resnet18] epoca 15/15 loss=0.0748 val_acc=0.9053 (36s)
+[fp32] resnet18 val_acc=0.9053 (9.1 min)
+[fp32] resnet18 s1: acc=0.9046 | melhor AUROC=0.8031 (msp) | 42.7 MB | 68 ms/img | 199s
+[ptq_int8] resnet18 s1: acc=0.8975 | melhor AUROC=0.8014 (msp) | 10.7 MB | 110 ms/img | 319s
+[ptq_int8_pc] resnet18 s1: acc=0.9081 | melhor AUROC=0.8029 (maxlogit) | 10.8 MB | 109 ms/img | 321s
+
+=== semente 2: 8 conhecidas, 8 desconhecidas | treino 832, val 280, teste 289+1402 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.2854 val_acc=0.5750 (35s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.4579 val_acc=0.6464 (34s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.3351 val_acc=0.7643 (33s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2557 val_acc=0.7750 (33s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2152 val_acc=0.7500 (34s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.2161 val_acc=0.8000 (34s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1707 val_acc=0.7964 (33s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1462 val_acc=0.8214 (34s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1296 val_acc=0.7750 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.1396 val_acc=0.7929 (34s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.1115 val_acc=0.8536 (33s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0930 val_acc=0.8607 (33s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0824 val_acc=0.8607 (34s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0678 val_acc=0.8643 (34s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0603 val_acc=0.8571 (34s)
+[fp32] mobilenet_v3_large val_acc=0.8643 (8.4 min)
+[fp32] mobilenet_v3_large s2: acc=0.9481 | melhor AUROC=0.8848 (knn) | 16.3 MB | 123 ms/img | 329s
+[ptq_int8] mobilenet_v3_large s2: acc=0.9343 | melhor AUROC=0.8629 (knn) | 4.2 MB | 20 ms/img | 123s
+[ptq_int8_pc] mobilenet_v3_large s2: acc=0.9412 | melhor AUROC=0.8702 (knn) | 4.5 MB | 22 ms/img | 123s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.1722 val_acc=0.6393 (38s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.7334 val_acc=0.5357 (38s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5817 val_acc=0.7071 (37s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.5016 val_acc=0.6679 (37s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3924 val_acc=0.7000 (37s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3577 val_acc=0.7321 (37s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3349 val_acc=0.7821 (37s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2778 val_acc=0.7964 (37s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2428 val_acc=0.8286 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.2305 val_acc=0.8250 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1720 val_acc=0.8250 (38s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1559 val_acc=0.8679 (39s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.1414 val_acc=0.8786 (37s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.1075 val_acc=0.8464 (37s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.1009 val_acc=0.8500 (37s)
+[fp32] mobilenet_v2 val_acc=0.8786 (9.4 min)
+[fp32] mobilenet_v2 s2: acc=0.9412 | melhor AUROC=0.8774 (knn) | 8.8 MB | 64 ms/img | 204s
+[ptq_int8] mobilenet_v2 s2: acc=0.9308 | melhor AUROC=0.8801 (knn) | 2.2 MB | 22 ms/img | 108s
+[ptq_int8_pc] mobilenet_v2 s2: acc=0.9481 | melhor AUROC=0.8667 (knn) | 2.5 MB | 22 ms/img | 121s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.4943 val_acc=0.6429 (44s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.7452 val_acc=0.5107 (43s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.5931 val_acc=0.7536 (43s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.5036 val_acc=0.7500 (43s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.3930 val_acc=0.7607 (43s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3289 val_acc=0.8357 (43s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.3044 val_acc=0.8107 (43s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2447 val_acc=0.8250 (43s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.2461 val_acc=0.7857 (43s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.2098 val_acc=0.8286 (43s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1899 val_acc=0.8071 (43s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1654 val_acc=0.8464 (43s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1647 val_acc=0.8429 (43s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1484 val_acc=0.8393 (43s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1389 val_acc=0.8357 (44s)
+[fp32] efficientnet_lite0 val_acc=0.8464 (10.9 min)
+[fp32] efficientnet_lite0 s2: acc=0.9273 | melhor AUROC=0.8143 (energy) | 13.2 MB | 248 ms/img | 652s
+[ptq_int8] efficientnet_lite0 s2: acc=0.8858 | melhor AUROC=0.8138 (knn) | 3.3 MB | 28 ms/img | 162s
+[ptq_int8_pc] efficientnet_lite0 s2: acc=0.9239 | melhor AUROC=0.8099 (energy) | 3.7 MB | 30 ms/img | 160s
+  [fp32 resnet18] epoca 1/15 loss=1.1146 val_acc=0.6286 (38s)
+  [fp32 resnet18] epoca 2/15 loss=0.6217 val_acc=0.5071 (36s)
+  [fp32 resnet18] epoca 3/15 loss=0.5299 val_acc=0.7464 (37s)
+  [fp32 resnet18] epoca 4/15 loss=0.4509 val_acc=0.6500 (36s)
+  [fp32 resnet18] epoca 5/15 loss=0.3585 val_acc=0.6393 (36s)
+  [fp32 resnet18] epoca 6/15 loss=0.3202 val_acc=0.7000 (37s)
+  [fp32 resnet18] epoca 7/15 loss=0.2920 val_acc=0.8250 (37s)
+  [fp32 resnet18] epoca 8/15 loss=0.2318 val_acc=0.6821 (37s)
+  [fp32 resnet18] epoca 9/15 loss=0.2243 val_acc=0.8000 (36s)
+  [fp32 resnet18] epoca 10/15 loss=0.2057 val_acc=0.8429 (37s)
+  [fp32 resnet18] epoca 11/15 loss=0.1393 val_acc=0.8571 (37s)
+  [fp32 resnet18] epoca 12/15 loss=0.1390 val_acc=0.8464 (37s)
+  [fp32 resnet18] epoca 13/15 loss=0.1055 val_acc=0.8571 (37s)
+  [fp32 resnet18] epoca 14/15 loss=0.0966 val_acc=0.8250 (37s)
+  [fp32 resnet18] epoca 15/15 loss=0.0879 val_acc=0.8393 (37s)
+[fp32] resnet18 val_acc=0.8571 (9.2 min)
+[fp32] resnet18 s2: acc=0.9550 | melhor AUROC=0.8820 (knn) | 42.7 MB | 72 ms/img | 200s
+[ptq_int8] resnet18 s2: acc=0.9446 | melhor AUROC=0.8841 (knn) | 10.7 MB | 110 ms/img | 323s
+[ptq_int8_pc] resnet18 s2: acc=0.9516 | melhor AUROC=0.8817 (knn) | 10.8 MB | 109 ms/img | 319s
+
+=== semente 3: 8 conhecidas, 8 desconhecidas | treino 863, val 286, teste 292+1362 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.1742 val_acc=0.6224 (35s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.3324 val_acc=0.8392 (34s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.2614 val_acc=0.8986 (34s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.1969 val_acc=0.8846 (34s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.1442 val_acc=0.9091 (34s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1574 val_acc=0.9266 (34s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1411 val_acc=0.9056 (34s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1077 val_acc=0.9336 (34s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.0985 val_acc=0.9371 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.0821 val_acc=0.9301 (34s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0777 val_acc=0.9545 (34s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0645 val_acc=0.9545 (34s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0569 val_acc=0.9580 (34s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0506 val_acc=0.9545 (34s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0553 val_acc=0.9545 (34s)
+[fp32] mobilenet_v3_large val_acc=0.9580 (8.5 min)
+[fp32] mobilenet_v3_large s3: acc=0.9110 | melhor AUROC=0.8798 (energy) | 16.3 MB | 107 ms/img | 313s
+[ptq_int8] mobilenet_v3_large s3: acc=0.8493 | melhor AUROC=0.8516 (energy) | 4.2 MB | 23 ms/img | 108s
+[ptq_int8_pc] mobilenet_v3_large s3: acc=0.9247 | melhor AUROC=0.8573 (energy) | 4.5 MB | 28 ms/img | 123s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.0024 val_acc=0.6923 (40s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.5821 val_acc=0.8322 (38s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5139 val_acc=0.6818 (38s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4041 val_acc=0.8007 (38s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3212 val_acc=0.8741 (38s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.2855 val_acc=0.8916 (38s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.2542 val_acc=0.9371 (38s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2063 val_acc=0.8951 (38s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2017 val_acc=0.9476 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.1467 val_acc=0.9231 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1169 val_acc=0.9336 (38s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.0976 val_acc=0.9580 (38s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.0900 val_acc=0.9441 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0627 val_acc=0.9545 (38s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0803 val_acc=0.9580 (38s)
+[fp32] mobilenet_v2 val_acc=0.9580 (9.6 min)
+[fp32] mobilenet_v2 s3: acc=0.9212 | melhor AUROC=0.8675 (knn) | 8.8 MB | 64 ms/img | 203s
+[ptq_int8] mobilenet_v2 s3: acc=0.9110 | melhor AUROC=0.8732 (knn) | 2.2 MB | 27 ms/img | 110s
+[ptq_int8_pc] mobilenet_v2 s3: acc=0.9041 | melhor AUROC=0.8736 (knn) | 2.5 MB | 26 ms/img | 124s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.3172 val_acc=0.8147 (46s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.5886 val_acc=0.8357 (45s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.4381 val_acc=0.8427 (45s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.3656 val_acc=0.8846 (45s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.3179 val_acc=0.8217 (45s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.2512 val_acc=0.9091 (45s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2036 val_acc=0.8636 (45s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2152 val_acc=0.9336 (45s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.1840 val_acc=0.9441 (45s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.1419 val_acc=0.9196 (45s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1385 val_acc=0.9266 (45s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1331 val_acc=0.9231 (45s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1164 val_acc=0.9336 (45s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1106 val_acc=0.9510 (45s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.0987 val_acc=0.9371 (44s)
+[fp32] efficientnet_lite0 val_acc=0.9510 (11.3 min)
+[fp32] efficientnet_lite0 s3: acc=0.9041 | melhor AUROC=0.8118 (msp) | 13.2 MB | 251 ms/img | 639s
+[ptq_int8] efficientnet_lite0 s3: acc=0.7568 | melhor AUROC=0.6687 (msp) | 3.3 MB | 32 ms/img | 161s
+[ptq_int8_pc] efficientnet_lite0 s3: acc=0.9110 | melhor AUROC=0.8021 (msp) | 3.7 MB | 34 ms/img | 162s
+  [fp32 resnet18] epoca 1/15 loss=1.0029 val_acc=0.7203 (38s)
+  [fp32 resnet18] epoca 2/15 loss=0.4873 val_acc=0.7657 (37s)
+  [fp32 resnet18] epoca 3/15 loss=0.4099 val_acc=0.7168 (37s)
+  [fp32 resnet18] epoca 4/15 loss=0.3531 val_acc=0.8776 (37s)
+  [fp32 resnet18] epoca 5/15 loss=0.2808 val_acc=0.8916 (37s)
+  [fp32 resnet18] epoca 6/15 loss=0.2571 val_acc=0.8566 (37s)
+  [fp32 resnet18] epoca 7/15 loss=0.2146 val_acc=0.8846 (37s)
+  [fp32 resnet18] epoca 8/15 loss=0.1870 val_acc=0.9021 (37s)
+  [fp32 resnet18] epoca 9/15 loss=0.1565 val_acc=0.9196 (37s)
+  [fp32 resnet18] epoca 10/15 loss=0.1338 val_acc=0.9126 (37s)
+  [fp32 resnet18] epoca 11/15 loss=0.0955 val_acc=0.9476 (38s)
+  [fp32 resnet18] epoca 12/15 loss=0.0935 val_acc=0.9371 (38s)
+  [fp32 resnet18] epoca 13/15 loss=0.0782 val_acc=0.9510 (38s)
+  [fp32 resnet18] epoca 14/15 loss=0.0608 val_acc=0.9510 (37s)
+  [fp32 resnet18] epoca 15/15 loss=0.0529 val_acc=0.9545 (37s)
+[fp32] resnet18 val_acc=0.9545 (9.4 min)
+[fp32] resnet18 s3: acc=0.9212 | melhor AUROC=0.8303 (knn) | 42.7 MB | 71 ms/img | 200s
+[ptq_int8] resnet18 s3: acc=0.9247 | melhor AUROC=0.8292 (msp) | 10.7 MB | 110 ms/img | 321s
+[ptq_int8_pc] resnet18 s3: acc=0.9212 | melhor AUROC=0.8306 (msp) | 10.8 MB | 117 ms/img | 319s
+
+=== semente 4: 8 conhecidas, 8 desconhecidas | treino 820, val 267, teste 281+1435 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.3686 val_acc=0.6367 (34s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.5399 val_acc=0.7903 (33s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.3758 val_acc=0.8764 (33s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.3163 val_acc=0.7640 (33s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2519 val_acc=0.8614 (33s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.2047 val_acc=0.9101 (33s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1948 val_acc=0.8090 (33s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1660 val_acc=0.8052 (33s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1525 val_acc=0.8390 (33s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.1294 val_acc=0.8989 (33s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.1086 val_acc=0.9026 (33s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0894 val_acc=0.9326 (33s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0657 val_acc=0.9213 (33s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0796 val_acc=0.9176 (33s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0782 val_acc=0.9101 (33s)
+[fp32] mobilenet_v3_large val_acc=0.9326 (8.2 min)
+[fp32] mobilenet_v3_large s4: acc=0.8612 | melhor AUROC=0.8681 (knn) | 16.3 MB | 124 ms/img | 316s
+[ptq_int8] mobilenet_v3_large s4: acc=0.7544 | melhor AUROC=0.8034 (knn) | 4.2 MB | 21 ms/img | 124s
+[ptq_int8_pc] mobilenet_v3_large s4: acc=0.8185 | melhor AUROC=0.8592 (knn) | 4.5 MB | 31 ms/img | 128s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.2454 val_acc=0.6067 (38s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.7683 val_acc=0.7228 (37s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.6378 val_acc=0.7416 (37s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.5346 val_acc=0.7753 (37s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.4587 val_acc=0.8427 (37s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.4047 val_acc=0.7566 (37s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3798 val_acc=0.8764 (37s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2825 val_acc=0.7678 (37s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2856 val_acc=0.8315 (37s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.2672 val_acc=0.8801 (37s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.2233 val_acc=0.8764 (37s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1612 val_acc=0.9101 (37s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.1216 val_acc=0.9101 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.1023 val_acc=0.8914 (37s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.1112 val_acc=0.9213 (37s)
+[fp32] mobilenet_v2 val_acc=0.9213 (9.3 min)
+[fp32] mobilenet_v2 s4: acc=0.8434 | melhor AUROC=0.8389 (knn) | 8.8 MB | 64 ms/img | 206s
+[ptq_int8] mobilenet_v2 s4: acc=0.8434 | melhor AUROC=0.8400 (knn) | 2.2 MB | 22 ms/img | 108s
+[ptq_int8_pc] mobilenet_v2 s4: acc=0.8327 | melhor AUROC=0.8412 (knn) | 2.5 MB | 23 ms/img | 125s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.6976 val_acc=0.3333 (45s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=1.1467 val_acc=0.6779 (44s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.8063 val_acc=0.7828 (44s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.6472 val_acc=0.7603 (43s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.5738 val_acc=0.7753 (44s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.4930 val_acc=0.8764 (44s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.4284 val_acc=0.8240 (44s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.3920 val_acc=0.8052 (44s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.3408 val_acc=0.8577 (44s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.3170 val_acc=0.8689 (44s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.2641 val_acc=0.8764 (43s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.2541 val_acc=0.8652 (43s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.2242 val_acc=0.8764 (43s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.2250 val_acc=0.8801 (43s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1973 val_acc=0.8801 (45s)
+[fp32] efficientnet_lite0 val_acc=0.8801 (10.9 min)
+[fp32] efficientnet_lite0 s4: acc=0.8399 | melhor AUROC=0.7940 (energy) | 13.2 MB | 253 ms/img | 658s
+[ptq_int8] efficientnet_lite0 s4: acc=0.1246 | melhor AUROC=0.6122 (mahalanobis) | 3.3 MB | 29 ms/img | 162s
+[ptq_int8_pc] efficientnet_lite0 s4: acc=0.8149 | melhor AUROC=0.7905 (energy) | 3.7 MB | 27 ms/img | 163s
+  [fp32 resnet18] epoca 1/15 loss=1.2606 val_acc=0.6479 (38s)
+  [fp32 resnet18] epoca 2/15 loss=0.7521 val_acc=0.6966 (36s)
+  [fp32 resnet18] epoca 3/15 loss=0.6035 val_acc=0.7191 (36s)
+  [fp32 resnet18] epoca 4/15 loss=0.4642 val_acc=0.8614 (36s)
+  [fp32 resnet18] epoca 5/15 loss=0.4391 val_acc=0.7978 (36s)
+  [fp32 resnet18] epoca 6/15 loss=0.3522 val_acc=0.7416 (36s)
+  [fp32 resnet18] epoca 7/15 loss=0.2842 val_acc=0.7753 (36s)
+  [fp32 resnet18] epoca 8/15 loss=0.2531 val_acc=0.8202 (36s)
+  [fp32 resnet18] epoca 9/15 loss=0.2288 val_acc=0.8652 (36s)
+  [fp32 resnet18] epoca 10/15 loss=0.2052 val_acc=0.9101 (36s)
+  [fp32 resnet18] epoca 11/15 loss=0.1380 val_acc=0.8876 (36s)
+  [fp32 resnet18] epoca 12/15 loss=0.1209 val_acc=0.8427 (36s)
+  [fp32 resnet18] epoca 13/15 loss=0.1101 val_acc=0.9101 (36s)
+  [fp32 resnet18] epoca 14/15 loss=0.1085 val_acc=0.9026 (36s)
+  [fp32 resnet18] epoca 15/15 loss=0.0969 val_acc=0.9026 (37s)
+[fp32] resnet18 val_acc=0.9101 (9.1 min)
+[fp32] resnet18 s4: acc=0.8256 | melhor AUROC=0.8155 (maxlogit) | 42.7 MB | 67 ms/img | 198s
+[ptq_int8] resnet18 s4: acc=0.8149 | melhor AUROC=0.8099 (maxlogit) | 10.7 MB | 111 ms/img | 323s
+[ptq_int8_pc] resnet18 s4: acc=0.8149 | melhor AUROC=0.8130 (maxlogit) | 10.8 MB | 113 ms/img | 322s
+
+=== semente 5: 8 conhecidas, 8 desconhecidas | treino 881, val 283, teste 276+1363 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.2574 val_acc=0.4382 (37s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.3856 val_acc=0.8092 (35s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.2603 val_acc=0.8127 (34s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2178 val_acc=0.8975 (34s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2053 val_acc=0.7986 (35s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1548 val_acc=0.9293 (35s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1492 val_acc=0.8940 (35s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1115 val_acc=0.9152 (34s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1117 val_acc=0.8587 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.0948 val_acc=0.9258 (35s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0886 val_acc=0.9399 (35s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0766 val_acc=0.9647 (35s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0620 val_acc=0.9647 (35s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0560 val_acc=0.9541 (35s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0507 val_acc=0.9611 (35s)
+[fp32] mobilenet_v3_large val_acc=0.9647 (8.7 min)
+[fp32] mobilenet_v3_large s5: acc=0.9058 | melhor AUROC=0.8606 (knn) | 16.3 MB | 124 ms/img | 337s
+[ptq_int8] mobilenet_v3_large s5: acc=0.9203 | melhor AUROC=0.8163 (knn) | 4.2 MB | 25 ms/img | 122s
+[ptq_int8_pc] mobilenet_v3_large s5: acc=0.9239 | melhor AUROC=0.8255 (knn) | 4.5 MB | 21 ms/img | 126s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.0732 val_acc=0.5300 (41s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.6176 val_acc=0.8304 (39s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5040 val_acc=0.7774 (38s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4236 val_acc=0.7314 (38s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3838 val_acc=0.9152 (38s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3349 val_acc=0.9081 (38s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.2827 val_acc=0.8410 (38s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2428 val_acc=0.9435 (38s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2148 val_acc=0.9117 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.1788 val_acc=0.9399 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1523 val_acc=0.9611 (39s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1200 val_acc=0.9364 (38s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.0957 val_acc=0.9682 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0869 val_acc=0.9717 (38s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0926 val_acc=0.9788 (38s)
+[fp32] mobilenet_v2 val_acc=0.9788 (9.6 min)
+[fp32] mobilenet_v2 s5: acc=0.9420 | melhor AUROC=0.8635 (knn) | 8.8 MB | 65 ms/img | 204s
+[ptq_int8] mobilenet_v2 s5: acc=0.9493 | melhor AUROC=0.8590 (knn) | 2.2 MB | 23 ms/img | 109s
+[ptq_int8_pc] mobilenet_v2 s5: acc=0.9384 | melhor AUROC=0.8637 (knn) | 2.5 MB | 23 ms/img | 125s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.3965 val_acc=0.6996 (48s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.8572 val_acc=0.8481 (46s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.4964 val_acc=0.8693 (46s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.3926 val_acc=0.8198 (46s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.3448 val_acc=0.9152 (46s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3049 val_acc=0.8940 (46s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2378 val_acc=0.9152 (48s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2335 val_acc=0.9223 (47s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.2106 val_acc=0.9187 (47s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.2019 val_acc=0.9541 (46s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1889 val_acc=0.9576 (46s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1431 val_acc=0.9576 (46s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1341 val_acc=0.9753 (46s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1037 val_acc=0.9647 (46s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1171 val_acc=0.9647 (46s)
+[fp32] efficientnet_lite0 val_acc=0.9753 (11.6 min)
+[fp32] efficientnet_lite0 s5: acc=0.9022 | melhor AUROC=0.8019 (knn) | 13.2 MB | 246 ms/img | 637s
+[ptq_int8] efficientnet_lite0 s5: acc=0.5036 | melhor AUROC=0.7675 (knn) | 3.3 MB | 30 ms/img | 162s
+[ptq_int8_pc] efficientnet_lite0 s5: acc=0.9130 | melhor AUROC=0.7955 (knn) | 3.7 MB | 34 ms/img | 161s
+  [fp32 resnet18] epoca 1/15 loss=1.0798 val_acc=0.5901 (39s)
+  [fp32 resnet18] epoca 2/15 loss=0.5898 val_acc=0.6537 (38s)
+  [fp32 resnet18] epoca 3/15 loss=0.4528 val_acc=0.7739 (38s)
+  [fp32 resnet18] epoca 4/15 loss=0.3625 val_acc=0.8163 (38s)
+  [fp32 resnet18] epoca 5/15 loss=0.2868 val_acc=0.8269 (38s)
+  [fp32 resnet18] epoca 6/15 loss=0.3074 val_acc=0.9152 (38s)
+  [fp32 resnet18] epoca 7/15 loss=0.2537 val_acc=0.9081 (38s)
+  [fp32 resnet18] epoca 8/15 loss=0.2043 val_acc=0.8587 (38s)
+  [fp32 resnet18] epoca 9/15 loss=0.1959 val_acc=0.8940 (38s)
+  [fp32 resnet18] epoca 10/15 loss=0.1451 val_acc=0.9541 (38s)
+  [fp32 resnet18] epoca 11/15 loss=0.1266 val_acc=0.9399 (38s)
+  [fp32 resnet18] epoca 12/15 loss=0.1062 val_acc=0.9717 (38s)
+  [fp32 resnet18] epoca 13/15 loss=0.0758 val_acc=0.9788 (38s)
+  [fp32 resnet18] epoca 14/15 loss=0.0740 val_acc=0.9753 (38s)
+  [fp32 resnet18] epoca 15/15 loss=0.0616 val_acc=0.9788 (38s)
+[fp32] resnet18 val_acc=0.9788 (9.5 min)
+[fp32] resnet18 s5: acc=0.9275 | melhor AUROC=0.8277 (knn) | 42.7 MB | 73 ms/img | 200s
+[ptq_int8] resnet18 s5: acc=0.9203 | melhor AUROC=0.8235 (knn) | 10.7 MB | 111 ms/img | 326s
+[ptq_int8_pc] resnet18 s5: acc=0.9239 | melhor AUROC=0.8257 (knn) | 10.8 MB | 113 ms/img | 320s
+
+=== semente 6: 8 conhecidas, 8 desconhecidas | treino 841, val 277, teste 288+1397 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.3468 val_acc=0.5054 (36s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.4823 val_acc=0.7040 (34s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.3325 val_acc=0.7942 (33s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2620 val_acc=0.7906 (33s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2339 val_acc=0.8556 (33s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1819 val_acc=0.8989 (34s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1583 val_acc=0.7942 (34s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1524 val_acc=0.9061 (34s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1181 val_acc=0.8953 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.1105 val_acc=0.8881 (34s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0789 val_acc=0.9206 (33s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0906 val_acc=0.9061 (33s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0683 val_acc=0.9061 (34s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0678 val_acc=0.9314 (34s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0607 val_acc=0.9350 (34s)
+[fp32] mobilenet_v3_large val_acc=0.9350 (8.5 min)
+[fp32] mobilenet_v3_large s6: acc=0.9340 | melhor AUROC=0.8469 (energy) | 16.3 MB | 126 ms/img | 342s
+[ptq_int8] mobilenet_v3_large s6: acc=0.9306 | melhor AUROC=0.8439 (maxlogit) | 4.2 MB | 21 ms/img | 123s
+[ptq_int8_pc] mobilenet_v3_large s6: acc=0.9340 | melhor AUROC=0.8269 (maxlogit) | 4.5 MB | 24 ms/img | 128s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.1841 val_acc=0.6426 (40s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.7193 val_acc=0.6679 (37s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5692 val_acc=0.7870 (37s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4825 val_acc=0.7834 (37s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.4147 val_acc=0.7581 (37s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3471 val_acc=0.7473 (37s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3100 val_acc=0.8123 (37s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2152 val_acc=0.8051 (37s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2219 val_acc=0.8809 (39s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.1828 val_acc=0.8953 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1512 val_acc=0.8917 (37s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1225 val_acc=0.8917 (38s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.0982 val_acc=0.9025 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0775 val_acc=0.9206 (37s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0743 val_acc=0.9170 (37s)
+[fp32] mobilenet_v2 val_acc=0.9206 (9.4 min)
+[fp32] mobilenet_v2 s6: acc=0.9201 | melhor AUROC=0.8589 (maxlogit) | 8.8 MB | 74 ms/img | 205s
+[ptq_int8] mobilenet_v2 s6: acc=0.8993 | melhor AUROC=0.8397 (maxlogit) | 2.2 MB | 26 ms/img | 129s
+[ptq_int8_pc] mobilenet_v2 s6: acc=0.9132 | melhor AUROC=0.8385 (maxlogit) | 2.5 MB | 23 ms/img | 130s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.5303 val_acc=0.6751 (46s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.7070 val_acc=0.7401 (44s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.5311 val_acc=0.7762 (43s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.4321 val_acc=0.8051 (43s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.3779 val_acc=0.8051 (44s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3154 val_acc=0.8159 (44s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2868 val_acc=0.8881 (44s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2325 val_acc=0.8592 (44s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.1807 val_acc=0.8412 (44s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.2006 val_acc=0.8917 (44s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1536 val_acc=0.8773 (44s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1435 val_acc=0.8953 (44s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1357 val_acc=0.8845 (44s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1070 val_acc=0.9061 (44s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1112 val_acc=0.8845 (44s)
+[fp32] efficientnet_lite0 val_acc=0.9061 (11.0 min)
+[fp32] efficientnet_lite0 s6: acc=0.9375 | melhor AUROC=0.8499 (maxlogit) | 13.2 MB | 251 ms/img | 666s
+[ptq_int8] efficientnet_lite0 s6: acc=0.8056 | melhor AUROC=0.7163 (energy) | 3.3 MB | 36 ms/img | 162s
+[ptq_int8_pc] efficientnet_lite0 s6: acc=0.9236 | melhor AUROC=0.8312 (maxlogit) | 3.7 MB | 32 ms/img | 163s
+  [fp32 resnet18] epoca 1/15 loss=1.2019 val_acc=0.6390 (40s)
+  [fp32 resnet18] epoca 2/15 loss=0.6509 val_acc=0.6354 (37s)
+  [fp32 resnet18] epoca 3/15 loss=0.5149 val_acc=0.7112 (37s)
+  [fp32 resnet18] epoca 4/15 loss=0.4020 val_acc=0.6318 (37s)
+  [fp32 resnet18] epoca 5/15 loss=0.3931 val_acc=0.7365 (37s)
+  [fp32 resnet18] epoca 6/15 loss=0.2992 val_acc=0.7437 (37s)
+  [fp32 resnet18] epoca 7/15 loss=0.2429 val_acc=0.7617 (37s)
+  [fp32 resnet18] epoca 8/15 loss=0.2293 val_acc=0.8087 (37s)
+  [fp32 resnet18] epoca 9/15 loss=0.1731 val_acc=0.8592 (37s)
+  [fp32 resnet18] epoca 10/15 loss=0.1411 val_acc=0.8917 (37s)
+  [fp32 resnet18] epoca 11/15 loss=0.1353 val_acc=0.8809 (37s)
+  [fp32 resnet18] epoca 12/15 loss=0.0983 val_acc=0.9097 (37s)
+  [fp32 resnet18] epoca 13/15 loss=0.0800 val_acc=0.9206 (37s)
+  [fp32 resnet18] epoca 14/15 loss=0.0765 val_acc=0.9278 (37s)
+  [fp32 resnet18] epoca 15/15 loss=0.0582 val_acc=0.9278 (37s)
+[fp32] resnet18 val_acc=0.9278 (9.3 min)
+[fp32] resnet18 s6: acc=0.9549 | melhor AUROC=0.8299 (maxlogit) | 42.7 MB | 72 ms/img | 201s
+[ptq_int8] resnet18 s6: acc=0.9583 | melhor AUROC=0.8246 (maxlogit) | 10.7 MB | 110 ms/img | 325s
+[ptq_int8_pc] resnet18 s6: acc=0.9549 | melhor AUROC=0.8378 (maxlogit) | 10.8 MB | 111 ms/img | 321s
+
+=== semente 7: 8 conhecidas, 8 desconhecidas | treino 865, val 276, teste 287+1375 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.2663 val_acc=0.7355 (37s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.4191 val_acc=0.6304 (34s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.2929 val_acc=0.8406 (34s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2480 val_acc=0.8297 (34s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.1955 val_acc=0.8587 (34s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1749 val_acc=0.8841 (34s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1746 val_acc=0.8841 (34s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1284 val_acc=0.8587 (34s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1096 val_acc=0.8841 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.1030 val_acc=0.8659 (34s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0713 val_acc=0.8949 (34s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0717 val_acc=0.9239 (34s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0586 val_acc=0.9203 (35s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0514 val_acc=0.9239 (35s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0530 val_acc=0.9239 (34s)
+[fp32] mobilenet_v3_large val_acc=0.9239 (8.6 min)
+[fp32] mobilenet_v3_large s7: acc=0.9233 | melhor AUROC=0.8408 (maxlogit) | 16.3 MB | 126 ms/img | 344s
+[ptq_int8] mobilenet_v3_large s7: acc=0.7909 | melhor AUROC=0.7238 (energy) | 4.2 MB | 27 ms/img | 128s
+[ptq_int8_pc] mobilenet_v3_large s7: acc=0.9233 | melhor AUROC=0.8271 (energy) | 4.5 MB | 24 ms/img | 123s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.1551 val_acc=0.7246 (41s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.7161 val_acc=0.7899 (38s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5048 val_acc=0.7319 (38s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4485 val_acc=0.8297 (38s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3995 val_acc=0.7935 (38s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3572 val_acc=0.8116 (38s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3291 val_acc=0.8514 (38s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2537 val_acc=0.8478 (38s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2137 val_acc=0.8551 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.1753 val_acc=0.8986 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1412 val_acc=0.8877 (38s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1237 val_acc=0.9203 (38s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.1081 val_acc=0.8877 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0891 val_acc=0.9167 (38s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0933 val_acc=0.9130 (38s)
+[fp32] mobilenet_v2 val_acc=0.9203 (9.5 min)
+[fp32] mobilenet_v2 s7: acc=0.9268 | melhor AUROC=0.8321 (msp) | 8.8 MB | 74 ms/img | 211s
+[ptq_int8] mobilenet_v2 s7: acc=0.9164 | melhor AUROC=0.8397 (msp) | 2.2 MB | 29 ms/img | 130s
+[ptq_int8_pc] mobilenet_v2 s7: acc=0.9268 | melhor AUROC=0.8376 (msp) | 2.5 MB | 24 ms/img | 129s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.6977 val_acc=0.6413 (47s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.8511 val_acc=0.7935 (44s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.5822 val_acc=0.8225 (45s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.4761 val_acc=0.8370 (44s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.4022 val_acc=0.8623 (44s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3234 val_acc=0.8406 (44s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2735 val_acc=0.8442 (45s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2388 val_acc=0.8986 (44s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.2399 val_acc=0.8804 (45s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.2111 val_acc=0.8841 (45s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1657 val_acc=0.9130 (45s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1488 val_acc=0.9058 (45s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1406 val_acc=0.9167 (45s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1424 val_acc=0.9058 (44s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1357 val_acc=0.9203 (45s)
+[fp32] efficientnet_lite0 val_acc=0.9203 (11.2 min)
+[fp32] efficientnet_lite0 s7: acc=0.8885 | melhor AUROC=0.8111 (maxlogit) | 13.2 MB | 252 ms/img | 664s
+[ptq_int8] efficientnet_lite0 s7: acc=0.8014 | melhor AUROC=0.7613 (msp) | 3.3 MB | 34 ms/img | 163s
+[ptq_int8_pc] efficientnet_lite0 s7: acc=0.8850 | melhor AUROC=0.8037 (energy) | 3.7 MB | 36 ms/img | 162s
+  [fp32 resnet18] epoca 1/15 loss=1.1044 val_acc=0.6123 (40s)
+  [fp32 resnet18] epoca 2/15 loss=0.5732 val_acc=0.7681 (38s)
+  [fp32 resnet18] epoca 3/15 loss=0.4677 val_acc=0.6957 (38s)
+  [fp32 resnet18] epoca 4/15 loss=0.3920 val_acc=0.7790 (39s)
+  [fp32 resnet18] epoca 5/15 loss=0.3015 val_acc=0.8333 (39s)
+  [fp32 resnet18] epoca 6/15 loss=0.2663 val_acc=0.6993 (39s)
+  [fp32 resnet18] epoca 7/15 loss=0.2681 val_acc=0.8333 (40s)
+  [fp32 resnet18] epoca 8/15 loss=0.1987 val_acc=0.8406 (39s)
+  [fp32 resnet18] epoca 9/15 loss=0.1876 val_acc=0.8514 (39s)
+  [fp32 resnet18] epoca 10/15 loss=0.1359 val_acc=0.8696 (40s)
+  [fp32 resnet18] epoca 11/15 loss=0.1439 val_acc=0.8623 (38s)
+  [fp32 resnet18] epoca 12/15 loss=0.1029 val_acc=0.8804 (39s)
+  [fp32 resnet18] epoca 13/15 loss=0.0728 val_acc=0.8841 (40s)
+  [fp32 resnet18] epoca 14/15 loss=0.0677 val_acc=0.8841 (39s)
+  [fp32 resnet18] epoca 15/15 loss=0.0608 val_acc=0.8877 (39s)
+[fp32] resnet18 val_acc=0.8877 (9.7 min)
+[fp32] resnet18 s7: acc=0.8990 | melhor AUROC=0.8429 (energy) | 42.7 MB | 72 ms/img | 214s
+[ptq_int8] resnet18 s7: acc=0.8815 | melhor AUROC=0.8452 (energy) | 10.7 MB | 110 ms/img | 327s
+[ptq_int8_pc] resnet18 s7: acc=0.8990 | melhor AUROC=0.8423 (energy) | 10.8 MB | 113 ms/img | 323s
+
+=== semente 8: 8 conhecidas, 8 desconhecidas | treino 877, val 289, teste 284+1353 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.2380 val_acc=0.6955 (37s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.3966 val_acc=0.8581 (35s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.2709 val_acc=0.8581 (36s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2211 val_acc=0.8754 (35s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.1930 val_acc=0.8581 (35s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.1484 val_acc=0.8824 (35s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1413 val_acc=0.9377 (35s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1341 val_acc=0.9100 (35s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1131 val_acc=0.8858 (35s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.0928 val_acc=0.9066 (35s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.0901 val_acc=0.9377 (35s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0698 val_acc=0.9100 (35s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0701 val_acc=0.9204 (35s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0533 val_acc=0.9239 (35s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0478 val_acc=0.9239 (35s)
+[fp32] mobilenet_v3_large val_acc=0.9377 (8.8 min)
+[fp32] mobilenet_v3_large s8: acc=0.9507 | melhor AUROC=0.8991 (maxlogit) | 16.3 MB | 127 ms/img | 339s
+[ptq_int8] mobilenet_v3_large s8: acc=0.9014 | melhor AUROC=0.8684 (knn) | 4.2 MB | 22 ms/img | 127s
+[ptq_int8_pc] mobilenet_v3_large s8: acc=0.9437 | melhor AUROC=0.8902 (msp) | 4.5 MB | 33 ms/img | 125s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.1444 val_acc=0.7509 (43s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.6736 val_acc=0.8235 (42s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.5307 val_acc=0.8374 (39s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.4332 val_acc=0.8685 (40s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3860 val_acc=0.7993 (39s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3424 val_acc=0.8720 (38s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.2639 val_acc=0.8443 (39s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.2231 val_acc=0.8824 (38s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2391 val_acc=0.8893 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.1821 val_acc=0.8927 (38s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1320 val_acc=0.9170 (39s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1110 val_acc=0.9239 (39s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.0994 val_acc=0.9135 (38s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.0866 val_acc=0.9135 (39s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.0765 val_acc=0.9135 (38s)
+[fp32] mobilenet_v2 val_acc=0.9239 (9.8 min)
+[fp32] mobilenet_v2 s8: acc=0.9437 | melhor AUROC=0.8833 (knn) | 8.8 MB | 73 ms/img | 211s
+[ptq_int8] mobilenet_v2 s8: acc=0.9437 | melhor AUROC=0.8686 (knn) | 2.2 MB | 23 ms/img | 128s
+[ptq_int8_pc] mobilenet_v2 s8: acc=0.9366 | melhor AUROC=0.8806 (knn) | 2.5 MB | 29 ms/img | 127s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.7008 val_acc=0.6401 (49s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.6975 val_acc=0.8270 (46s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.4973 val_acc=0.8478 (45s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.4132 val_acc=0.7509 (45s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.3626 val_acc=0.8962 (45s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3180 val_acc=0.8616 (45s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.2720 val_acc=0.8616 (45s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2247 val_acc=0.8927 (46s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.1902 val_acc=0.8927 (46s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.1630 val_acc=0.9066 (46s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.1494 val_acc=0.9170 (45s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1408 val_acc=0.9100 (45s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1239 val_acc=0.9204 (45s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1143 val_acc=0.9204 (46s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1159 val_acc=0.9135 (45s)
+[fp32] efficientnet_lite0 val_acc=0.9204 (11.4 min)
+[fp32] efficientnet_lite0 s8: acc=0.9190 | melhor AUROC=0.8870 (msp) | 13.2 MB | 256 ms/img | 663s
+[ptq_int8] efficientnet_lite0 s8: acc=0.8944 | melhor AUROC=0.8520 (knn) | 3.3 MB | 35 ms/img | 169s
+[ptq_int8_pc] efficientnet_lite0 s8: acc=0.9190 | melhor AUROC=0.8786 (msp) | 3.7 MB | 31 ms/img | 161s
+  [fp32 resnet18] epoca 1/15 loss=1.1060 val_acc=0.6090 (41s)
+  [fp32 resnet18] epoca 2/15 loss=0.5863 val_acc=0.8131 (38s)
+  [fp32 resnet18] epoca 3/15 loss=0.4407 val_acc=0.7751 (37s)
+  [fp32 resnet18] epoca 4/15 loss=0.4075 val_acc=0.6228 (38s)
+  [fp32 resnet18] epoca 5/15 loss=0.2752 val_acc=0.8478 (38s)
+  [fp32 resnet18] epoca 6/15 loss=0.2787 val_acc=0.7612 (38s)
+  [fp32 resnet18] epoca 7/15 loss=0.2427 val_acc=0.8824 (38s)
+  [fp32 resnet18] epoca 8/15 loss=0.2010 val_acc=0.9135 (38s)
+  [fp32 resnet18] epoca 9/15 loss=0.1796 val_acc=0.8962 (38s)
+  [fp32 resnet18] epoca 10/15 loss=0.1621 val_acc=0.9135 (38s)
+  [fp32 resnet18] epoca 11/15 loss=0.1075 val_acc=0.9412 (38s)
+  [fp32 resnet18] epoca 12/15 loss=0.1055 val_acc=0.9170 (38s)
+  [fp32 resnet18] epoca 13/15 loss=0.0828 val_acc=0.9412 (38s)
+  [fp32 resnet18] epoca 14/15 loss=0.0630 val_acc=0.9377 (37s)
+  [fp32 resnet18] epoca 15/15 loss=0.0541 val_acc=0.9308 (37s)
+[fp32] resnet18 val_acc=0.9412 (9.5 min)
+[fp32] resnet18 s8: acc=0.9296 | melhor AUROC=0.8961 (msp) | 42.7 MB | 75 ms/img | 202s
+[ptq_int8] resnet18 s8: acc=0.9225 | melhor AUROC=0.8896 (msp) | 10.7 MB | 113 ms/img | 331s
+[ptq_int8_pc] resnet18 s8: acc=0.9366 | melhor AUROC=0.8981 (msp) | 10.8 MB | 113 ms/img | 323s
+
+=== semente 9: 8 conhecidas, 8 desconhecidas | treino 847, val 279, teste 265+1412 ===
+  [fp32 mobilenet_v3_large] epoca 1/15 loss=1.3778 val_acc=0.3620 (37s)
+  [fp32 mobilenet_v3_large] epoca 2/15 loss=0.5096 val_acc=0.7168 (36s)
+  [fp32 mobilenet_v3_large] epoca 3/15 loss=0.3820 val_acc=0.8315 (36s)
+  [fp32 mobilenet_v3_large] epoca 4/15 loss=0.2976 val_acc=0.8423 (36s)
+  [fp32 mobilenet_v3_large] epoca 5/15 loss=0.2103 val_acc=0.9104 (34s)
+  [fp32 mobilenet_v3_large] epoca 6/15 loss=0.2205 val_acc=0.8961 (34s)
+  [fp32 mobilenet_v3_large] epoca 7/15 loss=0.1746 val_acc=0.8925 (34s)
+  [fp32 mobilenet_v3_large] epoca 8/15 loss=0.1574 val_acc=0.8781 (37s)
+  [fp32 mobilenet_v3_large] epoca 9/15 loss=0.1292 val_acc=0.8961 (34s)
+  [fp32 mobilenet_v3_large] epoca 10/15 loss=0.1099 val_acc=0.9211 (34s)
+  [fp32 mobilenet_v3_large] epoca 11/15 loss=0.1038 val_acc=0.9391 (35s)
+  [fp32 mobilenet_v3_large] epoca 12/15 loss=0.0957 val_acc=0.9247 (34s)
+  [fp32 mobilenet_v3_large] epoca 13/15 loss=0.0743 val_acc=0.9391 (34s)
+  [fp32 mobilenet_v3_large] epoca 14/15 loss=0.0721 val_acc=0.9319 (34s)
+  [fp32 mobilenet_v3_large] epoca 15/15 loss=0.0661 val_acc=0.9391 (34s)
+[fp32] mobilenet_v3_large val_acc=0.9391 (8.7 min)
+[fp32] mobilenet_v3_large s9: acc=0.9434 | melhor AUROC=0.8074 (msp) | 16.3 MB | 132 ms/img | 335s
+[ptq_int8] mobilenet_v3_large s9: acc=0.9132 | melhor AUROC=0.7845 (maxlogit) | 4.2 MB | 22 ms/img | 124s
+[ptq_int8_pc] mobilenet_v3_large s9: acc=0.9509 | melhor AUROC=0.7720 (maxlogit) | 4.5 MB | 27 ms/img | 123s
+  [fp32 mobilenet_v2] epoca 1/15 loss=1.2583 val_acc=0.4659 (41s)
+  [fp32 mobilenet_v2] epoca 2/15 loss=0.8066 val_acc=0.7419 (38s)
+  [fp32 mobilenet_v2] epoca 3/15 loss=0.6242 val_acc=0.7885 (38s)
+  [fp32 mobilenet_v2] epoca 4/15 loss=0.5013 val_acc=0.7670 (38s)
+  [fp32 mobilenet_v2] epoca 5/15 loss=0.3996 val_acc=0.8638 (37s)
+  [fp32 mobilenet_v2] epoca 6/15 loss=0.3935 val_acc=0.8351 (38s)
+  [fp32 mobilenet_v2] epoca 7/15 loss=0.3517 val_acc=0.8602 (38s)
+  [fp32 mobilenet_v2] epoca 8/15 loss=0.3183 val_acc=0.8817 (38s)
+  [fp32 mobilenet_v2] epoca 9/15 loss=0.2694 val_acc=0.9211 (38s)
+  [fp32 mobilenet_v2] epoca 10/15 loss=0.2046 val_acc=0.9247 (37s)
+  [fp32 mobilenet_v2] epoca 11/15 loss=0.1749 val_acc=0.9319 (38s)
+  [fp32 mobilenet_v2] epoca 12/15 loss=0.1506 val_acc=0.9319 (37s)
+  [fp32 mobilenet_v2] epoca 13/15 loss=0.1142 val_acc=0.9283 (37s)
+  [fp32 mobilenet_v2] epoca 14/15 loss=0.1004 val_acc=0.9247 (38s)
+  [fp32 mobilenet_v2] epoca 15/15 loss=0.1048 val_acc=0.9283 (38s)
+[fp32] mobilenet_v2 val_acc=0.9319 (9.5 min)
+[fp32] mobilenet_v2 s9: acc=0.9208 | melhor AUROC=0.8005 (knn) | 8.8 MB | 74 ms/img | 212s
+[ptq_int8] mobilenet_v2 s9: acc=0.9170 | melhor AUROC=0.8224 (knn) | 2.2 MB | 27 ms/img | 130s
+[ptq_int8_pc] mobilenet_v2 s9: acc=0.9208 | melhor AUROC=0.7891 (knn) | 2.5 MB | 22 ms/img | 129s
+  [fp32 efficientnet_lite0] epoca 1/15 loss=1.5913 val_acc=0.6523 (48s)
+  [fp32 efficientnet_lite0] epoca 2/15 loss=0.8745 val_acc=0.7957 (44s)
+  [fp32 efficientnet_lite0] epoca 3/15 loss=0.6097 val_acc=0.8065 (44s)
+  [fp32 efficientnet_lite0] epoca 4/15 loss=0.5760 val_acc=0.8495 (45s)
+  [fp32 efficientnet_lite0] epoca 5/15 loss=0.4239 val_acc=0.8423 (44s)
+  [fp32 efficientnet_lite0] epoca 6/15 loss=0.3711 val_acc=0.8674 (45s)
+  [fp32 efficientnet_lite0] epoca 7/15 loss=0.3324 val_acc=0.8566 (44s)
+  [fp32 efficientnet_lite0] epoca 8/15 loss=0.2900 val_acc=0.8746 (45s)
+  [fp32 efficientnet_lite0] epoca 9/15 loss=0.2407 val_acc=0.9176 (45s)
+  [fp32 efficientnet_lite0] epoca 10/15 loss=0.2213 val_acc=0.8925 (44s)
+  [fp32 efficientnet_lite0] epoca 11/15 loss=0.2075 val_acc=0.9176 (44s)
+  [fp32 efficientnet_lite0] epoca 12/15 loss=0.1614 val_acc=0.9176 (44s)
+  [fp32 efficientnet_lite0] epoca 13/15 loss=0.1715 val_acc=0.9355 (45s)
+  [fp32 efficientnet_lite0] epoca 14/15 loss=0.1568 val_acc=0.9319 (45s)
+  [fp32 efficientnet_lite0] epoca 15/15 loss=0.1360 val_acc=0.9247 (45s)
+[fp32] efficientnet_lite0 val_acc=0.9355 (11.2 min)
+[fp32] efficientnet_lite0 s9: acc=0.9283 | melhor AUROC=0.7840 (knn) | 13.2 MB | 257 ms/img | 676s
+[ptq_int8] efficientnet_lite0 s9: acc=0.2226 | melhor AUROC=0.7187 (knn) | 3.3 MB | 31 ms/img | 164s
+[ptq_int8_pc] efficientnet_lite0 s9: acc=0.9283 | melhor AUROC=0.7898 (knn) | 3.7 MB | 40 ms/img | 166s
+  [fp32 resnet18] epoca 1/15 loss=1.2486 val_acc=0.7742 (40s)
+  [fp32 resnet18] epoca 2/15 loss=0.6902 val_acc=0.6953 (37s)
+  [fp32 resnet18] epoca 3/15 loss=0.5522 val_acc=0.7276 (37s)
+  [fp32 resnet18] epoca 4/15 loss=0.4772 val_acc=0.7348 (37s)
+  [fp32 resnet18] epoca 5/15 loss=0.3748 val_acc=0.8244 (37s)
+  [fp32 resnet18] epoca 6/15 loss=0.3460 val_acc=0.7921 (37s)
+  [fp32 resnet18] epoca 7/15 loss=0.3031 val_acc=0.8566 (37s)
+  [fp32 resnet18] epoca 8/15 loss=0.2576 val_acc=0.9176 (37s)
+  [fp32 resnet18] epoca 9/15 loss=0.2306 val_acc=0.8961 (37s)
+  [fp32 resnet18] epoca 10/15 loss=0.1768 val_acc=0.8781 (37s)
+  [fp32 resnet18] epoca 11/15 loss=0.1657 val_acc=0.9247 (37s)
+  [fp32 resnet18] epoca 12/15 loss=0.1149 val_acc=0.9355 (38s)
+  [fp32 resnet18] epoca 13/15 loss=0.1064 val_acc=0.9391 (40s)
+  [fp32 resnet18] epoca 14/15 loss=0.0843 val_acc=0.9355 (38s)
+  [fp32 resnet18] epoca 15/15 loss=0.0855 val_acc=0.9391 (37s)
+[fp32] resnet18 val_acc=0.9391 (9.4 min)
+[fp32] resnet18 s9: acc=0.9472 | melhor AUROC=0.7793 (msp) | 42.7 MB | 73 ms/img | 208s
+[ptq_int8] resnet18 s9: acc=0.9434 | melhor AUROC=0.7892 (msp) | 10.7 MB | 101 ms/img | 303s
+[ptq_int8_pc] resnet18 s9: acc=0.9358 | melhor AUROC=0.7806 (msp) | 10.8 MB | 104 ms/img | 306s
+
+[ok] resultados em results_bark/results.csv. Rode: python analyze_exp1.py --results results_bark/results.csv
+
+######## Etapa 2: analises  (29/11 07:26)
+
+== Metricas (media sobre sementes) ==
+                                                       acc   auroc   fpr95    oscr     ece
+dataset backbone           variant     detector                                           
+bark    efficientnet_lite0 fp32        energy       0.9042  0.8101  0.7046  0.7616  0.0399
+                                       knn          0.9042  0.7746  0.7367  0.7269  0.0399
+                                       mahalanobis  0.9042  0.6092  0.9129  0.5537  0.0399
+                                       maxlogit     0.9042  0.8117  0.6970  0.7642  0.0399
+                                       msp          0.9042  0.8026  0.7346  0.7619  0.0399
+                           ptq_int8    energy       0.6392  0.6650  0.8491  0.5053  0.1672
+                                       knn          0.6392  0.7386  0.7792  0.5069  0.1672
+                                       mahalanobis  0.6392  0.5827  0.9166  0.3600  0.1672
+                                       maxlogit     0.6392  0.6721  0.8435  0.5138  0.1672
+                                       msp          0.6392  0.6727  0.8639  0.5160  0.1672
+                           ptq_int8_pc energy       0.9010  0.8022  0.7170  0.7522  0.0402
+                                       knn          0.9010  0.7806  0.7418  0.7318  0.0402
+                                       mahalanobis  0.9010  0.6100  0.9061  0.5519  0.0402
+                                       maxlogit     0.9010  0.8041  0.7132  0.7554  0.0402
+                                       msp          0.9010  0.7957  0.7472  0.7547  0.0402
+        mobilenet_v2       fp32        energy       0.9183  0.8228  0.6524  0.7801  0.0398
+                                       knn          0.9183  0.8410  0.6440  0.7987  0.0398
+                                       mahalanobis  0.9183  0.6780  0.8618  0.6301  0.0398
+                                       maxlogit     0.9183  0.8243  0.6401  0.7825  0.0398
+                                       msp          0.9183  0.8226  0.7141  0.7887  0.0398
+                           ptq_int8    energy       0.9141  0.8171  0.6717  0.7709  0.0468
+                                       knn          0.9141  0.8429  0.6380  0.7971  0.0468
+                                       mahalanobis  0.9141  0.6659  0.8595  0.6147  0.0468
+                                       maxlogit     0.9141  0.8202  0.6669  0.7750  0.0468
+                                       msp          0.9141  0.8222  0.7172  0.7844  0.0468
+                           ptq_int8_pc energy       0.9129  0.8142  0.6624  0.7689  0.0434
+                                       knn          0.9129  0.8403  0.6515  0.7946  0.0434
+                                       mahalanobis  0.9129  0.6686  0.8574  0.6168  0.0434
+                                       maxlogit     0.9129  0.8168  0.6577  0.7727  0.0434
+                                       msp          0.9129  0.8203  0.7039  0.7833  0.0434
+        mobilenet_v3_large fp32        energy       0.9202  0.8487  0.6252  0.8040  0.0401
+                                       knn          0.9202  0.8481  0.6396  0.8031  0.0401
+                                       mahalanobis  0.9202  0.6692  0.8530  0.6234  0.0401
+                                       maxlogit     0.9202  0.8506  0.6095  0.8067  0.0401
+                                       msp          0.9202  0.8415  0.6734  0.8054  0.0401
+                           ptq_int8    energy       0.8636  0.7912  0.7525  0.7198  0.0636
+                                       knn          0.8636  0.8068  0.7114  0.7294  0.0636
+                                       mahalanobis  0.8636  0.6602  0.8385  0.5760  0.0636
+                                       maxlogit     0.8636  0.7932  0.7488  0.7228  0.0636
+                                       msp          0.8636  0.7763  0.7831  0.7157  0.0636
+                           ptq_int8_pc energy       0.9156  0.8240  0.6623  0.7787  0.0371
+                                       knn          0.9156  0.8296  0.6741  0.7828  0.0371
+                                       mahalanobis  0.9156  0.6634  0.8522  0.6122  0.0371
+                                       maxlogit     0.9156  0.8261  0.6555  0.7821  0.0371
+                                       msp          0.9156  0.8202  0.7332  0.7840  0.0371
+        resnet18           fp32        energy       0.9184  0.8182  0.6613  0.7733  0.0485
+                                       knn          0.9184  0.8189  0.7004  0.7771  0.0485
+                                       mahalanobis  0.9184  0.6524  0.8753  0.6081  0.0485
+                                       maxlogit     0.9184  0.8204  0.6577  0.7760  0.0485
+                                       msp          0.9184  0.8251  0.7050  0.7864  0.0485
+                           ptq_int8    energy       0.9120  0.8157  0.6585  0.7678  0.0489
+                                       knn          0.9120  0.8171  0.7079  0.7725  0.0489
+                                       mahalanobis  0.9120  0.6521  0.8727  0.6039  0.0489
+                                       maxlogit     0.9120  0.8180  0.6510  0.7712  0.0489
+                                       msp          0.9120  0.8227  0.7096  0.7835  0.0489
+                           ptq_int8_pc energy       0.9162  0.8189  0.6653  0.7723  0.0461
+                                       knn          0.9162  0.8185  0.7097  0.7754  0.0461
+                                       mahalanobis  0.9162  0.6526  0.8701  0.6073  0.0461
+                                       maxlogit     0.9162  0.8211  0.6580  0.7754  0.0461
+                                       msp          0.9162  0.8247  0.6969  0.7854  0.0461
+
+== Perdas relativas ao FP32 (%) ==
