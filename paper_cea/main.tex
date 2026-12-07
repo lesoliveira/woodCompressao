@@ -148,7 +148,40 @@ The \emph{default} post-training quantization (PTQ) uses the default QNNPACK con
 \subsection{Diagnosis: weights, activations and network stages}
 \label{sec:diagnosis}
 
-To separate the two sources of error, we simulate quantization in a model whose other parts stay in FP32. \emph{Weights only} quantizes and dequantizes the folded weights (per tensor or per channel) and keeps the activations in floating point. \emph{Activations only} inserts at every activation quantization point of the INT8 model the scale and zero point calibrated for it, and keeps the weights in floating point. For MobileNetV4 we further restricted the activation quantization to one stage at a time: the stem, each of the five stages of blocks, and the head. Finally, we built real INT8 models in which selected parts of the network run in FP32. In FX mode, a part kept in floating point receives dequantized inputs, and its output is quantized again by the next quantized layer. A tensor therefore stays in floating point only if the layer that produces it and all layers that consume it are in FP32.
+To separate the two sources of error, we simulate quantization in a model whose other parts stay in FP32. \emph{Weights only} quantizes and dequantizes the folded weights (per tensor or per channel) and keeps the activations in floating point. \emph{Activations only} inserts at every activation quantization point of the INT8 model the scale and zero point calibrated for it, and keeps the weights in floating point (Fig.~\ref{fig:ablation}). For MobileNetV4 we further restricted the activation quantization to one stage at a time: the stem, each of the five stages of blocks, and the head. Finally, we built real INT8 models in which selected parts of the network run in FP32. In FX mode, a part kept in floating point receives dequantized inputs, and its output is quantized again by the next quantized layer. A tensor therefore stays in floating point only if the layer that produces it and all layers that consume it are in FP32.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  cell/.style={draw=black!60, line width=0.4pt, rounded corners=2pt, minimum width=2.3cm, minimum height=0.62cm, font=\small},
+  fp/.style={cell, fill=teal!12},
+  iq/.style={cell, fill=orange!45, font=\small\bfseries},
+  lab/.style={anchor=west, font=\small},
+  hd/.style={font=\footnotesize\itshape, text=black!70},
+  ar/.style={-{Stealth[length=4pt]}, black!60, line width=0.5pt}]
+\def\xa{4.5}\def\xb{7.4}\def\xc{10.3}
+\node[hd] at (\xa,0.65) {input activation};
+\node[hd] at (\xb,0.65) {weights};
+\node[hd] at (\xc,0.65) {output activation};
+\node[lab] at (0,0) {Full INT8};
+\node[iq] (A0) at (\xa,0) {INT8};
+\node[iq] (B0) at (\xb,0) {INT8};
+\node[iq] (C0) at (\xc,0) {INT8};
+\draw[ar] (A0) -- (B0); \draw[ar] (B0) -- (C0);
+\node[lab] at (0,-0.95) {Weights only};
+\node[fp] (A1) at (\xa,-0.95) {FP32};
+\node[iq] (B1) at (\xb,-0.95) {INT8};
+\node[fp] (C1) at (\xc,-0.95) {FP32};
+\draw[ar] (A1) -- (B1); \draw[ar] (B1) -- (C1);
+\node[lab] at (0,-1.9) {Activations only};
+\node[iq] (A2) at (\xa,-1.9) {INT8};
+\node[fp] (B2) at (\xb,-1.9) {FP32};
+\node[iq] (C2) at (\xc,-1.9) {INT8};
+\draw[ar] (A2) -- (B2); \draw[ar] (B2) -- (C2);
+\end{tikzpicture}
+\caption{Ablations used in the diagnosis, shown for one layer. Each tensor is either rounded to one of the 256 INT8 levels or kept in FP32. \emph{Weights only} isolates the error of the weights (per tensor or per channel), and \emph{activations only} isolates the error of the activations. All differences in Table~\ref{tab:mechanism} are measured against the FP32 model.}
+\label{fig:ablation}
+\end{figure}
 
 \subsection{Label-free selection of the parts kept in floating point}
 \label{sec:rule}
