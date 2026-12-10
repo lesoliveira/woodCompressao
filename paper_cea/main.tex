@@ -227,6 +227,8 @@ Latency and memory were measured on a Raspberry Pi 5 (quad-core Cortex-A76, 8\,G
 \section{Results}
 \label{sec:results}
 
+The results follow the path a practitioner would take from a trained model to a field device. Section~\ref{sec:res-main} establishes the problem: default INT8 quantization keeps the accuracy of the depthwise networks but weakens their rejection of unknown species. Sections~\ref{sec:res-mech} and~\ref{sec:res-v4} diagnose the cause, showing that the damage comes from the weights in MobileNetV2, MobileNetV3 and EfficientNet-Lite0 and from the activations of one stage in MobileNetV4, and that each cause has its own fix. Section~\ref{sec:res-rule} shows that the parts to keep in floating point can be chosen without labels. Sections~\ref{sec:res-thr} and~\ref{sec:res-rpi} address deployment: the rejection threshold must be recalibrated after quantization, and the fixed models keep most of the speed and memory gains on a Raspberry Pi 5. Section~\ref{sec:res-qat} closes with quantization-aware training, which does not improve on the simpler per-channel PTQ.
+
 \subsection{Accuracy hides the loss of unknown-species detection}
 \label{sec:res-main}
 
