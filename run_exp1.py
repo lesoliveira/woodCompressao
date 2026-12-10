@@ -77,6 +77,9 @@ def parse():
     ap.add_argument("--calib-images", type=int, default=100, help="imagens de treino para calibrar a PTQ")
     ap.add_argument("--qat-epochs", type=int, default=3)
     ap.add_argument("--qat-lr", type=float, default=1e-3)
+    ap.add_argument("--qat-device", default="cpu", help="cpu | cuda: onde roda o ajuste fino da QAT e do controle")
+    ap.add_argument("--qat-weight-decay", type=float, default=None,
+                    help="weight decay do ajuste fino (padrao: o mesmo de --weight-decay)")
     ap.add_argument("--qat-per-channel", action="store_true",
                     help="QAT com pesos por canal (use com --tag, ex.: --tag pc_lr1e-4)")
     # detectores e medicao
