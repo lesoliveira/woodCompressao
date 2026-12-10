@@ -284,16 +284,16 @@ Table~\ref{tab:fix} confirms the diagnosis with real INT8 models. Keeping the th
 \subsection{Label-free selection of the protected parts}
 \label{sec:res-rule}
 
-\begin{figure}[!htbp]
+The selection rule (Algorithm~\ref{alg:rule}) reached the same diagnosis without labels. In its first step it protected the last block of the third stage and the first block of the fourth stage in 39 of the 40 MobileNetV4 models, and the head in the remaining one, which was the anomalous split of BarkNet. With $\tau=0.02$ it restored detection on all datasets (last row of Table~\ref{tab:fix}): the FPR@95 differences were +0.1, $-0.3$, +0.6 and $-0.5$\,pp on Macro, Micro, AmzBark and BarkNet, and the worst split lost 1.4\,pp of accuracy. On the wood datasets the protected model was smaller than the manual solution (3.3 to 3.4\,MB against 3.8\,MB). On BarkNet the rule also protected the head in most splits, which is the largest layer of MobileNetV4, and the model grew to 6.4\,MB. It also repaired the anomalous split, whose accuracy rose from 21.6 to 93.5\%. Replacing the FP32 head by dynamic quantization, which keeps INT8 weights and produces floating-point outputs, did not work, because the input of the head is also quantized and also has extreme values in some splits.
+
+Fig.~\ref{fig:rule} shows why a single tolerance works. Large distortions (above about 0.05) come with large losses, and below 0.02 almost all models are within a few points of FP32. The relation is not tight (Spearman $\rho=0.47$ over all steps), so $\tau$ is a conservative safety margin rather than a predictor of the exact loss.
+
+\begin{figure}[!h]
 \centering
 \includegraphics[width=0.55\textwidth]{figs/rule.pdf}
 \caption{Feature distortion on unlabeled images (Eq.~\ref{eq:distortion}) against the paired $\Delta$FPR@95 (Energy) for every step of the selection rule, every split and every dataset. Circles: MobileNetV4. Triangles: EfficientNet-Lite0.}
 \label{fig:rule}
 \end{figure}
-
-The selection rule (Algorithm~\ref{alg:rule}) reached the same diagnosis without labels. In its first step it protected the last block of the third stage and the first block of the fourth stage in 39 of the 40 MobileNetV4 models, and the head in the remaining one, which was the anomalous split of BarkNet. With $\tau=0.02$ it restored detection on all datasets (last row of Table~\ref{tab:fix}): the FPR@95 differences were +0.1, $-0.3$, +0.6 and $-0.5$\,pp on Macro, Micro, AmzBark and BarkNet, and the worst split lost 1.4\,pp of accuracy. On the wood datasets the protected model was smaller than the manual solution (3.3 to 3.4\,MB against 3.8\,MB). On BarkNet the rule also protected the head in most splits, which is the largest layer of MobileNetV4, and the model grew to 6.4\,MB. It also repaired the anomalous split, whose accuracy rose from 21.6 to 93.5\%. Replacing the FP32 head by dynamic quantization, which keeps INT8 weights and produces floating-point outputs, did not work, because the input of the head is also quantized and also has extreme values in some splits.
-
-Fig.~\ref{fig:rule} shows why a single tolerance works. Large distortions (above about 0.05) come with large losses, and below 0.02 almost all models are within a few points of FP32. The relation is not tight (Spearman $\rho=0.47$ over all steps), so $\tau$ is a conservative safety margin rather than a predictor of the exact loss.
 
 For EfficientNet-Lite0, whose per-channel model already loses little, the rule behaved differently on the two bark datasets. On BarkNet it reduced the FPR@95 increase from 2.9 to 1.6\,pp at a cost of 1.3\,MB. On AmzBark it spent 1.2\,MB without benefit (+1.7 against +1.2\,pp). The INT8 distortion of the networks that do not need protection (0.03 to 0.08 for EfficientNet-Lite0 and MobileNetV3) overlaps with the low end of MobileNetV4 (0.04 on Micro), so the rule can spend memory on a network that is already acceptable. It is most useful as a check: a large distortion after per-channel quantization signals a model that must not be deployed as it is.
 
