@@ -4,17 +4,17 @@
 # Pergunta: o ajuste fino com quantizacao simulada aprende faixas de ativacao que evitam o problema
 # do terceiro estagio (blocks.2), ou a MobileNetV4 continua precisando de partes em FP32?
 #
-# Mesmo protocolo da QAT das outras redes (experimentos 2 a 4): 3 epocas, SGD, lr 1e-4, BN congelada
-# na ultima epoca, e o controle fp32_ft com o mesmo ajuste fino sem quantizacao.
-#   fp32_ft_lr1e-4      controle (ajuste fino FP32)
-#   qat_int8_lr1e-4     QAT, pesos por tensor (padrao do qnnpack)
-#   qat_int8_pc_lr1e-4  QAT, pesos por canal
-# Comparacoes: qat_int8*_lr1e-4 contra fp32_ft_lr1e-4. Referencia: ptq_int8_pc contra fp32 (ja no CSV).
+# Protocolo da QAT das outras redes (3 epocas, BN congelada na ultima, controle fp32_ft com o mesmo
+# ajuste fino sem quantizacao), com o otimizador do treino da MobileNetV4: AdamW, lr 1e-5 (1/100 do
+# lr do treino, como o SGD 1e-4 das outras redes), weight decay 0,05 e corte do gradiente em 1.
+# Com SGD lr 1e-4 o controle degradou a Macro (acc 99,2 -> 92,2) e divergiu (NaN) na Micro.
+#   fp32_ft_aw_lr1e-5      controle (ajuste fino FP32)
+#   qat_int8_aw_lr1e-5     QAT, pesos por tensor (padrao do qnnpack)
+#   qat_int8_pc_aw_lr1e-5  QAT, pesos por canal
+# Comparacoes: QAT contra o controle. O controle tambem e comparado ao FP32 (deve ficar perto de zero).
 #
 # Diferencas em relacao aos experimentos 2 a 4 (no Mac):
 #   - o ajuste fino roda na GPU (--qat-device cuda); a avaliacao INT8 continua na CPU (kernels reais)
-#   - weight decay do ajuste fino 1e-4 (--qat-weight-decay), como nas outras redes; o treino FP32 da
-#     MobileNetV4 usou AdamW com 0,05, que seria alto demais para o SGD do ajuste fino
 #
 # Usa os checkpoints FP32 ja treinados. Se faltar algum, a base e pulada (para nao treinar de novo
 # com a receita errada).
@@ -24,7 +24,9 @@
 #   bash run_exp14_qat_mnv4.sh 1 1                  # so madeira (macro e micro)
 #   bash run_exp14_qat_mnv4.sh 2 2                  # so cascas (AmzBark e BarkNet)
 #   bash run_exp14_qat_mnv4.sh 3 3                  # so as estatisticas e o resumo
-# Variaveis: DATA_ROOT (~), BARKNET (~/barknet_exp), SEEDS, DEVICE (cuda), THREADS (16), WORKERS (8)
+#   ONLY=macro SEEDS="0 1" bash run_exp14_qat_mnv4.sh 1 1   # teste rapido: 2 divisoes da Macro
+# Variaveis: ONLY (bases, ex.: "macro micro"), DATA_ROOT (~), BARKNET (~/barknet_exp), SEEDS,
+#            DEVICE (cuda), THREADS (16), WORKERS (8)
 #
 # Pode ser interrompido e retomado: o que ja esta no results.csv e pulado.
 
@@ -41,6 +43,7 @@ DEVICE=${DEVICE:-cuda}
 THREADS=${THREADS:-16}
 WORKERS=${WORKERS:-8}
 export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS
+ONLY=${ONLY:-}
 FIRST=${1:-1}
 LAST=${2:-3}
 NET=mobilenetv4_conv_small
@@ -51,9 +54,10 @@ LOG="results_macro_v2/run_exp14_$(date +%Y%m%d_%H%M).log"
 # shellcheck disable=SC2206
 COMMON=(--backbones $NET --seeds $SEEDS --qengine qnnpack --device "$DEVICE" --fp32-eval-device "$DEVICE"
         --threads "$THREADS" --torch-threads "$THREADS" --workers "$WORKERS"
-        --qat-lr 1e-4 --qat-weight-decay 1e-4 --qat-device "$DEVICE" --save-scores)
-QATT=(--variants fp32_ft qat_int8 --tag lr1e-4)
-QATC=(--variants qat_int8 --qat-per-channel --tag pc_lr1e-4)
+        --qat-optimizer adamw --qat-lr 1e-5 --qat-weight-decay 0.05 --qat-clip 1.0
+        --qat-device "$DEVICE" --save-scores)
+QATT=(--variants fp32_ft qat_int8 --tag aw_lr1e-5)
+QATC=(--variants qat_int8 --qat-per-channel --tag pc_aw_lr1e-5)
 
 MACRO=(--data "$ROOT/base" --dataset-name macro --out results_macro_v2)
 MICRO=(--data "$MICRO_DIR" --dataset-name micro --out results_micro_v2 --short-side 768
@@ -74,6 +78,7 @@ run() {
 
 ready() {  # $1 = pasta de resultados, $2 = nome da base, $3 = pasta dos dados
     local out=$1 ds=$2 data=$3 n
+    if [[ -n "$ONLY" && " $ONLY " != *" $ds "* ]]; then return 1; fi
     [[ -d "$data" ]] || { echo "[aviso] dados de $ds nao encontrados em $data, base pulada" | tee -a "$LOG"; return 1; }
     n=$(find "$out/ckpt" -name "${ds}_${NET}_seed*_fp32.pt" 2>/dev/null | wc -l || true)
     echo "[info] $ds: $n checkpoints da MobileNetV4 em $out/ckpt" | tee -a "$LOG"
@@ -100,7 +105,7 @@ for R in results_macro_v2 results_micro_v2 results_bark_v2 results_barknet_mnv4v
     [[ -f "$R/results.csv" ]] || continue
     run 3 "estatisticas pareadas ($R)" python paired_stats.py --results "$R/results.csv" \
         --out-name paired_stats_mnv4_qat.csv \
-        --pairs ptq_int8_pc:fp32 qat_int8_lr1e-4:fp32_ft_lr1e-4 qat_int8_pc_lr1e-4:fp32_ft_lr1e-4
+        --pairs ptq_int8_pc:fp32 fp32_ft_aw_lr1e-5:fp32 qat_int8_aw_lr1e-5:fp32_ft_aw_lr1e-5 qat_int8_pc_aw_lr1e-5:fp32_ft_aw_lr1e-5
 done
 
 if (( FIRST <= 3 && 3 <= LAST )); then
@@ -109,8 +114,9 @@ python - <<'EOF' 2>&1 | tee -a "$LOG"
 import os
 import pandas as pd
 pairs = [("ptq_int8_pc", "fp32", "PTQ por canal"),
-         ("qat_int8_lr1e-4", "fp32_ft_lr1e-4", "QAT por tensor"),
-         ("qat_int8_pc_lr1e-4", "fp32_ft_lr1e-4", "QAT por canal")]
+         ("fp32_ft_aw_lr1e-5", "fp32", "controle (ajuste fino)"),
+         ("qat_int8_aw_lr1e-5", "fp32_ft_aw_lr1e-5", "QAT por tensor"),
+         ("qat_int8_pc_aw_lr1e-5", "fp32_ft_aw_lr1e-5", "QAT por canal")]
 rows = []
 for d in ["results_macro_v2", "results_micro_v2", "results_bark_v2", "results_barknet_mnv4v2"]:
     f = os.path.join(d, "results.csv")
@@ -132,7 +138,7 @@ if rows:
     t = pd.DataFrame(rows).pivot_table(index=["base", "comparacao"], columns="detector",
                                        values=["dacc", "dfpr95", "n"])
     pd.set_option("display.width", 160)
-    print("\nMobileNetV4: diferencas pareadas (pp). QAT contra o controle fp32_ft, PTQ contra o FP32.")
+    print("\nMobileNetV4: diferencas pareadas (pp). QAT contra o controle, controle e PTQ contra o FP32.")
     print(t.round(1))
 else:
     print("[aviso] nenhum resultado de QAT encontrado")

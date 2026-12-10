@@ -80,6 +80,9 @@ def parse():
     ap.add_argument("--qat-device", default="cpu", help="cpu | cuda: onde roda o ajuste fino da QAT e do controle")
     ap.add_argument("--qat-weight-decay", type=float, default=None,
                     help="weight decay do ajuste fino (padrao: o mesmo de --weight-decay)")
+    ap.add_argument("--qat-optimizer", choices=["sgd", "adamw"], default="sgd",
+                    help="otimizador do ajuste fino da QAT e do controle")
+    ap.add_argument("--qat-clip", type=float, default=0.0, help="norma maxima do gradiente no ajuste fino (0 = sem corte)")
     ap.add_argument("--qat-per-channel", action="store_true",
                     help="QAT com pesos por canal (use com --tag, ex.: --tag pc_lr1e-4)")
     # detectores e medicao

@@ -397,7 +397,7 @@ def _loader(items, cache_map, args, shuffle=True):
                       num_workers=args.workers, worker_init_fn=_one_thread, drop_last=len(ds) > args.batch_size)
 
 
-def _one_epoch(model, loader, opt, device, sched=None, freeze_bn=False):
+def _one_epoch(model, loader, opt, device, sched=None, freeze_bn=False, clip=0.0):
     model.train()
     if freeze_bn:
         _freeze_bn(model)
@@ -407,6 +407,8 @@ def _one_epoch(model, loader, opt, device, sched=None, freeze_bn=False):
         loss = F.cross_entropy(model(x), y)
         opt.zero_grad()
         loss.backward()
+        if clip:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
         opt.step()
         if sched is not None:
             sched.step()
@@ -498,12 +500,12 @@ def finetune_fp32(fp32_model, split, cache_map, args):
     m = copy.deepcopy(fp32_model).cpu().to(dev)
     m.train()
     loader = _loader(split["train"], cache_map, args)
-    opt = torch.optim.SGD(m.parameters(), lr=args.qat_lr, momentum=0.9, weight_decay=_qat_wd(args))
+    opt = _qat_opt(m.parameters(), args)
     for ep in range(args.qat_epochs):
         t0 = time.time()
         # mesma regra da QAT: estatisticas de BN congeladas na ultima epoca (se houver mais de uma)
         freeze = args.qat_epochs > 1 and ep == max(1, args.qat_epochs - 1)
-        loss = _one_epoch(m, loader, opt, dev, freeze_bn=freeze)
+        loss = _one_epoch(m, loader, opt, dev, freeze_bn=freeze, clip=getattr(args, "qat_clip", 0.0))
         print(f"  [fp32_ft] epoca {ep + 1}/{args.qat_epochs} loss={loss:.4f} ({time.time() - t0:.0f}s)")
     return m.cpu().eval()
 
@@ -511,6 +513,14 @@ def finetune_fp32(fp32_model, split, cache_map, args):
 def _qat_device(args):
     """Dispositivo do ajuste fino da QAT e do seu controle. Padrao cpu (como nos experimentos 2 a 4)."""
     return torch.device(getattr(args, "qat_device", None) or "cpu")
+
+
+def _qat_opt(params, args):
+    """Otimizador do ajuste fino da QAT e do controle. sgd (padrao, experimentos 2 a 4) ou adamw
+    (MobileNetV4, treinada com AdamW: o SGD com momento e instavel nela)."""
+    if getattr(args, "qat_optimizer", "sgd") == "adamw":
+        return torch.optim.AdamW(params, lr=args.qat_lr, weight_decay=_qat_wd(args))
+    return torch.optim.SGD(params, lr=args.qat_lr, momentum=0.9, weight_decay=_qat_wd(args))
 
 
 def _qat_wd(args):
@@ -545,14 +555,14 @@ def qat_int8(fp32_model, split, cache_map, args, engine, per_channel=False, name
     dev = _qat_device(args)
     m = m.to(dev)
     loader = _loader(split["train"], cache_map, args)
-    opt = torch.optim.SGD(m.parameters(), lr=args.qat_lr, momentum=0.9, weight_decay=_qat_wd(args))
+    opt = _qat_opt(m.parameters(), args)
     for ep in range(args.qat_epochs):
         if ep == max(1, args.qat_epochs - 1):
             m.apply(nniqat.freeze_bn_stats)          # congela estatisticas de BN na ultima epoca
         if ep == args.qat_epochs - 1 and args.qat_epochs > 1:
             m.apply(torch.ao.quantization.disable_observer)
         t0 = time.time()
-        loss = _one_epoch(m, loader, opt, dev)
+        loss = _one_epoch(m, loader, opt, dev, clip=getattr(args, "qat_clip", 0.0))
         print(f"  [qat] epoca {ep + 1}/{args.qat_epochs} loss={loss:.4f} ({time.time() - t0:.0f}s)")
     m = m.cpu().eval()
     if fx:
