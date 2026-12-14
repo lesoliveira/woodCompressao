@@ -596,11 +596,55 @@ $\tau$ & """ + head + r""" \\
     (OUT / "tables/tau.tex").write_text(tex)
 
 
+
+# ---------------------------------------------------------------- Tabela: propriedades das redes
+def table_nets():
+    """Parametros (sem a camada de classificacao, que depende do numero de especies), MACs por patch de
+    224x224, convolucoes depthwise, dimensao das features e modo de quantizacao. So arquitetura."""
+    import torch
+    import torch.nn as nn
+    from torch.utils.flop_counter import FlopCounterMode
+    import fsrood as F
+    info = {"mobilenet_v2": ("torchvision", "eager", "SGD"), "mobilenet_v3_large": ("torchvision", "eager", "SGD"),
+            "efficientnet_lite0": ("timm", "FX", "SGD"), "mobilenetv4_conv_small": ("timm", "FX", "AdamW"),
+            "resnet18": ("torchvision", "eager", "SGD")}
+    lines = []
+    for n in ["mobilenet_v2", "mobilenet_v3_large", "efficientnet_lite0", "mobilenetv4_conv_small", "resnet18"]:
+        m = F.build_model(n, 10, pretrained=False).eval()
+        convs = [c for c in m.modules() if isinstance(c, nn.Conv2d)]
+        dw = [c for c in convs if c.groups > 1 and c.groups == c.in_channels]
+        head = [x for x in m.modules() if isinstance(x, nn.Linear)][-1]
+        params = sum(p.numel() for p in m.parameters()) - sum(p.numel() for p in head.parameters())
+        with FlopCounterMode(display=False) as fc:
+            m(torch.randn(1, 3, 224, 224))
+        lib, mode, opt = info[n]
+        NUM[f"nets/{n}"] = dict(params_m=round(params / 1e6, 2), gmac=round(fc.get_total_flops() / 2e9, 3),
+                                conv=len(convs), dw=len(dw), feat=head.in_features)
+        lines.append(f"{NLABEL[n]} & {lib} & {mode} & {params / 1e6:.1f} & {fc.get_total_flops() / 2e9:.2f} & "
+                     f"{len(dw)} / {len(convs)} & {head.in_features:,} & {opt} \\\\")
+    tex = r"""\begin{table}[!htbp]
+\centering
+\caption{Networks. Parameters exclude the classification layer, whose size depends on the number of species. MACs: multiply-accumulate operations for one $224\times224$ patch. Depthwise: depthwise convolutions over all convolutions. Features: dimension of the penultimate layer used by kNN and Mahalanobis. Quant.: quantization mode, see Section~\ref{sec:quant}.}
+\label{tab:nets}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrcrl}
+\toprule
+Network & Library & Quant. & Params (M) & GMACs & Depthwise & Features & Optimizer \\
+\midrule
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+"""
+    (OUT / "tables/nets.tex").write_text(tex)
+
 if __name__ == "__main__":
     table_datasets()
     table_main()
     fig_deltas()
     fig_tpr()
+    table_nets()
     table_tau()
     table_mechanism()
     fig_stages()
