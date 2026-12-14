@@ -553,11 +553,55 @@ def fig_tpr(det="energy"):
     plt.close(fig)
 
 
+
+# ---------------------------------------------------------------- Tabela S1: sensibilidade a tau
+TAUS = [0.005, 0.01, 0.02, 0.03, 0.05, 0.10]
+
+
+def table_tau():
+    """Regra aplicada com outros valores de tau (todos os passos ja foram avaliados): tamanho medio e
+    Delta FPR@95 (Energy) pareado contra o FP32. Vai para o material suplementar."""
+    cases = [("mobilenetv4_conv_small", ds) for ds in DATASETS] + \
+            [("efficientnet_lite0", ds) for ds in ("bark", "barknet")]
+    lines = []
+    for tau in TAUS:
+        cells = []
+        for net, ds in cases:
+            _, de, _, sz, _ = auto_paired(ds, net, tau)
+            m = 0.0 if abs(de.mean()) < 0.05 else de.mean()
+            cells.append(f"{sz.mean():.1f} & {m:+.1f}")
+            NUM[f"tau/{net}/{ds}/{tau}"] = dict(mb=round(float(sz.mean()), 2), de=round(float(de.mean()), 2))
+        lines.append(f"{tau:g} & " + " & ".join(cells) + r" \\")
+    head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{DLABEL[ds]}}}" for _, ds in cases)
+    sub = " & ".join(["MB & $\\Delta$E"] * len(cases))
+    cm = " ".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(cases)))
+    tex = r"""\begin{table}[!htbp]
+\centering
+\caption{Sensitivity of the selection rule to the tolerance $\tau$. Mean model size (MB) and paired $\Delta$FPR@95 with Energy against FP32 (pp, ten splits). All steps of the rule were evaluated, so each row applies Algorithm~1 with a different $\tau$ to the same models. The paper uses $\tau=0.02$.}
+\label{tab:tau}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l""" + "rr" * len(cases) + r"""}
+\toprule
+ & \multicolumn{8}{c}{MobileNetV4} & \multicolumn{4}{c}{EfficientNet-Lite0} \\
+\cmidrule(lr){2-9} \cmidrule(lr){10-13}
+$\tau$ & """ + head + r""" \\
+""" + cm + "\n & " + sub + r""" \\
+\midrule
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+"""
+    (OUT / "tables/tau.tex").write_text(tex)
+
+
 if __name__ == "__main__":
     table_datasets()
     table_main()
     fig_deltas()
     fig_tpr()
+    table_tau()
     table_mechanism()
     fig_stages()
     table_fix()

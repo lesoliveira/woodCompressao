@@ -1,0 +1,16 @@
+\documentclass[12pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath}
+\renewcommand{\thetable}{S\arabic{table}}
+\title{Supplementary material for ``Do quantized tree species classifiers still know what they do not know?''}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{S1. Sensitivity of the selection rule to the tolerance}
+
+Every step of the selection rule (Algorithm~1 of the paper) was evaluated on every split, so the rule can be applied with other values of the tolerance $\tau$ to the same models without new experiments. Table~\ref{tab:tau} gives the result. For MobileNetV4, any $\tau$ between 0.005 and 0.02 keeps the FPR@95 within 1\,pp of FP32 on all datasets, and a smaller $\tau$ only protects more parts and enlarges the model. Above 0.02 the rule starts to protect too little: with $\tau=0.03$ AmzBark loses 2.8\,pp, and with $\tau\ge0.05$ the damage returns on the wood datasets (up to 11.2\,pp on Macro). For EfficientNet-Lite0, whose damage was removed by per-channel weights, $\tau$ makes little difference.
+
+\input{tables/tau.tex}
+
+\end{document}
