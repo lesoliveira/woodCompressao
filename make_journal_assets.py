@@ -401,6 +401,12 @@ def rule_other_nets():
 # ---------------------------------------------------------------- Tabela: Raspberry Pi
 def table_rpi():
     b = pd.read_csv("results_barknet/bench_rpi5.csv")
+    # energia: potencia media (PMIC) da rodada de energia x tempo da rodada de tempo (a leitura do PMIC
+    # atrasa a inferencia, sobretudo em FP32, entao os tempos da rodada de energia nao sao usados)
+    e = pd.read_csv("results_barknet/bench_rpi5_energy.csv")[["file", "threads", "photo_power_w", "idle_power_w"]]
+    b = b.merge(e, on=["file", "threads"], how="left")
+    b["energy_j"] = b.photo_power_w * b.photo_ms_median / 1000
+    NUM["rpi/idle_w"] = float(e.idle_power_w.iloc[0])
     lines = []
     order = [("fp32", "FP32"), ("int8_pt", "INT8, per-tensor"), ("int8_pc", "INT8, per-channel"),
              ("fix", "INT8 + stage 3, block 4.0 FP32"), ("auto", r"INT8, automatic")]
@@ -419,22 +425,25 @@ def table_rpi():
             best = min(t1, t4)
             mem = s.model_rss_mb.max()
             spd = best_fp32 / best
+            ej = s.energy_j.min()                          # configuracao de menor energia
             lines.append(f"{NLABEL[net] if v == 'fp32' else ''} & {lab} & {s.file_mb.iloc[0]:.1f} & {t1:.0f} & "
-                         f"{t4:.0f} & {spd:.1f}$\\times$ & {mem:.0f} \\\\")
+                         f"{t4:.0f} & {spd:.1f}$\\times$ & {mem:.0f} & {ej:.2f} \\\\")
             NUM[f"rpi/{net}/{v}"] = dict(file_mb=float(s.file_mb.iloc[0]), ms1=float(t1), ms4=float(t4),
-                                         speedup=float(spd), mem=float(mem))
+                                         speedup=float(spd), mem=float(mem), energy_j=float(ej),
+                                         power_w=float(s.loc[s.energy_j.idxmin(), "photo_power_w"]),
+                                         energy_threads=int(s.loc[s.energy_j.idxmin(), "threads"]))
         lines.append(r"\addlinespace")
     NUM["rpi/device"] = b.device.iloc[0]
     NUM["rpi/temp_max"] = float(b.temp_c_end.max())
     tex = r"""\begin{table}[!htbp]
 \centering
-\caption{Cost on a Raspberry Pi 5 (PyTorch, QNNPACK). Time per photograph (12 patches of $224\times224$, median of 50 runs) with 1 and 4 threads. Speed-up: best FP32 time over the best time of the variant. Mem.: increase in resident memory when loading and running the model (MB). MobileNetV4 variants with FP32 parts are those of split 0 of BarkNet (block 4.0: first block of stage 4).}
+\caption{Cost on a Raspberry Pi 5 (PyTorch, QNNPACK). Time per photograph (12 patches of $224\times224$, median of 50 runs) with 1 and 4 threads. Speed-up: best FP32 time over the best time of the variant. Mem.: increase in resident memory when loading and running the model (MB). J: energy per photograph in the thread setting that uses the least energy, estimated from the board power read from its power-management chip in a separate run (Section~\ref{sec:device}). MobileNetV4 variants with FP32 parts are those of split 0 of BarkNet (block 4.0: first block of stage 4).}
 \label{tab:rpi}
 \small
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llrrrrr}
+\begin{tabular}{llrrrrrr}
 \toprule
- & Variant & MB & 1 thr. (ms) & 4 thr. (ms) & Speed-up & Mem. \\
+ & Variant & MB & 1 thr. (ms) & 4 thr. (ms) & Speed-up & Mem. & J \\
 \midrule
 """ + "\n".join(lines[:-1]) + r"""
 \bottomrule
