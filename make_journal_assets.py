@@ -553,11 +553,99 @@ def fig_tpr(det="energy"):
     plt.close(fig)
 
 
+
+# ---------------------------------------------------------------- Tabela S1: sensibilidade a tau
+TAUS = [0.005, 0.01, 0.02, 0.03, 0.05, 0.10]
+
+
+def table_tau():
+    """Regra aplicada com outros valores de tau (todos os passos ja foram avaliados): tamanho medio e
+    Delta FPR@95 (Energy) pareado contra o FP32. Vai para o material suplementar."""
+    cases = [("mobilenetv4_conv_small", ds) for ds in DATASETS] + \
+            [("efficientnet_lite0", ds) for ds in ("bark", "barknet")]
+    lines = []
+    for tau in TAUS:
+        cells = []
+        for net, ds in cases:
+            _, de, _, sz, _ = auto_paired(ds, net, tau)
+            m = 0.0 if abs(de.mean()) < 0.05 else de.mean()
+            cells.append(f"{sz.mean():.1f} & {m:+.1f}")
+            NUM[f"tau/{net}/{ds}/{tau}"] = dict(mb=round(float(sz.mean()), 2), de=round(float(de.mean()), 2))
+        lines.append(f"{tau:g} & " + " & ".join(cells) + r" \\")
+    head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{DLABEL[ds]}}}" for _, ds in cases)
+    sub = " & ".join(["MB & $\\Delta$E"] * len(cases))
+    cm = " ".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(cases)))
+    tex = r"""\begin{table}[!htbp]
+\centering
+\caption{Sensitivity of the selection rule to the tolerance $\tau$. Mean model size (MB) and paired $\Delta$FPR@95 with Energy against FP32 (pp, ten splits). All steps of the rule were evaluated, so each row applies Algorithm~1 with a different $\tau$ to the same models. The paper uses $\tau=0.02$.}
+\label{tab:tau}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l""" + "rr" * len(cases) + r"""}
+\toprule
+ & \multicolumn{8}{c}{MobileNetV4} & \multicolumn{4}{c}{EfficientNet-Lite0} \\
+\cmidrule(lr){2-9} \cmidrule(lr){10-13}
+$\tau$ & """ + head + r""" \\
+""" + cm + "\n & " + sub + r""" \\
+\midrule
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+"""
+    (OUT / "tables/tau.tex").write_text(tex)
+
+
+
+# ---------------------------------------------------------------- Tabela: propriedades das redes
+def table_nets():
+    """Parametros (sem a camada de classificacao, que depende do numero de especies), MACs por patch de
+    224x224, convolucoes depthwise, dimensao das features e modo de quantizacao. So arquitetura."""
+    import torch
+    import torch.nn as nn
+    from torch.utils.flop_counter import FlopCounterMode
+    import fsrood as F
+    info = {"mobilenet_v2": ("torchvision", "eager", "SGD"), "mobilenet_v3_large": ("torchvision", "eager", "SGD"),
+            "efficientnet_lite0": ("timm", "FX", "SGD"), "mobilenetv4_conv_small": ("timm", "FX", "AdamW"),
+            "resnet18": ("torchvision", "eager", "SGD")}
+    lines = []
+    for n in ["mobilenet_v2", "mobilenet_v3_large", "efficientnet_lite0", "mobilenetv4_conv_small", "resnet18"]:
+        m = F.build_model(n, 10, pretrained=False).eval()
+        convs = [c for c in m.modules() if isinstance(c, nn.Conv2d)]
+        dw = [c for c in convs if c.groups > 1 and c.groups == c.in_channels]
+        head = [x for x in m.modules() if isinstance(x, nn.Linear)][-1]
+        params = sum(p.numel() for p in m.parameters()) - sum(p.numel() for p in head.parameters())
+        with FlopCounterMode(display=False) as fc:
+            m(torch.randn(1, 3, 224, 224))
+        lib, mode, opt = info[n]
+        NUM[f"nets/{n}"] = dict(params_m=round(params / 1e6, 2), gmac=round(fc.get_total_flops() / 2e9, 3),
+                                conv=len(convs), dw=len(dw), feat=head.in_features)
+        lines.append(f"{NLABEL[n]} & {lib} & {mode} & {params / 1e6:.1f} & {fc.get_total_flops() / 2e9:.2f} & "
+                     f"{len(dw)} / {len(convs)} & {head.in_features:,} & {opt} \\\\")
+    tex = r"""\begin{table}[!htbp]
+\centering
+\caption{Networks. Parameters exclude the classification layer, whose size depends on the number of species. GMACs: billions of multiply-accumulate operations for one $224\times224$ patch. Depthwise: depthwise convolutions over all convolutions. Features: dimension of the penultimate layer used by kNN and Mahalanobis. Quant.: quantization mode, see Section~\ref{sec:quant}.}
+\label{tab:nets}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrcrl}
+\toprule
+Network & Library & Quant. & Params (M) & GMACs & Depthwise & Features & Optimizer \\
+\midrule
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+"""
+    (OUT / "tables/nets.tex").write_text(tex)
+
 if __name__ == "__main__":
     table_datasets()
     table_main()
     fig_deltas()
     fig_tpr()
+    table_nets()
+    table_tau()
     table_mechanism()
     fig_stages()
     table_fix()

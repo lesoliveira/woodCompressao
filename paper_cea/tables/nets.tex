@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Networks. Parameters exclude the classification layer, whose size depends on the number of species. GMACs: billions of multiply-accumulate operations for one $224\times224$ patch. Depthwise: depthwise convolutions over all convolutions. Features: dimension of the penultimate layer used by kNN and Mahalanobis. Quant.: quantization mode, see Section~\ref{sec:quant}.}
+\label{tab:nets}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrcrl}
+\toprule
+Network & Library & Quant. & Params (M) & GMACs & Depthwise & Features & Optimizer \\
+\midrule
+MobileNetV2 & torchvision & eager & 2.2 & 0.30 & 17 / 52 & 1,280 & SGD \\
+MobileNetV3 & torchvision & eager & 4.2 & 0.22 & 15 / 62 & 1,280 & SGD \\
+EfficientNet-Lite0 & timm & FX & 3.4 & 0.38 & 16 / 49 & 1,280 & SGD \\
+MobileNetV4 & timm & FX & 2.5 & 0.18 & 15 / 46 & 1,280 & AdamW \\
+ResNet-18 & torchvision & eager & 11.2 & 1.81 & 0 / 20 & 512 & SGD \\
+\bottomrule
+\end{tabular}}
+\end{table}
