@@ -24,7 +24,20 @@
 
 \title{Do quantized tree species classifiers still know what they do not know? Unknown-species detection with INT8 models on low-cost field devices}
 
-\author{\todo{authors and affiliations}}
+\author[ufpr]{Luiz S. Oliveira\corref{cor1}}
+\author[ufpr]{Paulo R. L. Almeida}
+\author[pucpr]{Alceu S. Britto Jr.}
+
+\cortext[cor1]{Corresponding author. E-mail: \todo{e-mail of the corresponding author}}
+
+\affiliation[ufpr]{organization={Department of Informatics, Federal University of Paraná (UFPR)},
+            city={Curitiba},
+            state={PR},
+            country={Brazil}}
+\affiliation[pucpr]{organization={Graduate Program in Informatics, Pontifical Catholic University of Paraná (PUCPR)},
+            city={Curitiba},
+            state={PR},
+            country={Brazil}}
 
 \begin{abstract}
 Image-based tree species identification is moving to the field, where models must run on smartphones or single-board computers and must also reject species absent from the training set. These devices have tight compute and memory budgets, and INT8 quantization is the standard way to meet them, yet quantized models are usually validated on closed-set accuracy alone. We show that this practice can hide a severe loss in unknown-species detection. We evaluated five compact networks and five post-hoc detectors on four datasets, two of wood and two of bark photographed in the field, each with ten random splits into known and unknown species. Under the default PyTorch INT8 quantization for ARM, every depthwise-separable network accepted more unknown species: the false positive rate at 95\% true positive rate rose by up to 73 percentage points (pp), and by up to 12\,pp where accuracy changed by less than one point. Ablations revealed two causes. In MobileNetV2, MobileNetV3 and EfficientNet-Lite0, per-tensor weights cause the damage and per-channel weights remove it. In MobileNetV4 the activations of one stage cause it. A label-free rule based on the feature distortion on unlabeled images found that stage in 39 of 40 models and restored detection to within 0.6\,pp of full precision. Per-channel quantization-aware training also fixed it, keeping the model fully INT8. On a Raspberry Pi 5, the protected MobileNetV4 classified an image in 82\,ms, 2.6 times faster than full precision. The rejection threshold must also be recalibrated after quantization, which unlabeled field images allow.
