@@ -1,0 +1,75 @@
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\usepackage{amssymb}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Graphical abstract, 13 x 5 cm (Elsevier). Colors: teal = FP32 / ok, coral = INT8 problem.
+\definecolor{okc}{HTML}{0F6E56}
+\definecolor{okf}{HTML}{E1F5EE}
+\definecolor{badc}{HTML}{993C1D}
+\definecolor{badf}{HTML}{FAECE7}
+\definecolor{fixc}{HTML}{3C3489}
+\definecolor{fixf}{HTML}{EEEDFE}
+\definecolor{grayc}{HTML}{5F5E5A}
+\definecolor{grayf}{HTML}{F1EFE8}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\fontsize{6.5}{7.8}\selectfont,
+  panel/.style={draw, line width=0.5pt, rounded corners=3pt, minimum width=3.55cm, minimum height=3.15cm, anchor=north west},
+  head/.style={font=\fontsize{7.5}{9}\selectfont\bfseries, anchor=north},
+  ar/.style={-{Stealth[length=5pt]}, line width=1pt, grayc},
+  tick/.style={text=okc, font=\fontsize{7}{8}\selectfont\bfseries},
+  cross/.style={text=badc, font=\fontsize{7}{8}\selectfont\bfseries}]
+
+% ---------------- title strip
+\node[anchor=north west, font=\fontsize{8}{9.5}\selectfont\bfseries] at (0,5.0)
+  {Quantized tree species classifiers on field devices: do they still reject unknown species?};
+
+% ---------------- panel 1: FP32
+\node[panel, draw=okc, fill=okf] (p1) at (0,4.35) {};
+\node[head, text=okc] at ($(p1.north)+(0,-0.08)$) {Full precision (FP32)};
+\node[anchor=north west, align=left] at ($(p1.north west)+(0.15,-0.48)$) {%
+  5 compact CNNs, 5 detectors\\
+  wood and field bark images\\[3pt]
+  {\color{okc}\bfseries\ensuremath{\checkmark}} known species: identified\\[1pt]
+  {\color{okc}\bfseries\ensuremath{\checkmark}} unknown species: rejected};
+\node[anchor=south, align=center, text=grayc] at ($(p1.south)+(0,0.12)$) {%
+  but larger and slower\\on a low-cost device};
+
+% ---------------- panel 2: default INT8
+\node[panel, draw=badc, fill=badf] (p2) at (4.62,4.35) {};
+\node[head, text=badc] at ($(p2.north)+(0,-0.08)$) {Default INT8};
+\node[anchor=north west, align=left] at ($(p2.north west)+(0.15,-0.48)$) {%
+  {\color{okc}\bfseries\ensuremath{\checkmark}} accuracy on known species\\
+  \phantom{\ensuremath{\checkmark}} often kept within 1 point\\[3pt]
+  {\color{badc}\bfseries$\times$} unknown species accepted};
+\node[anchor=south, align=center, text=badc, font=\fontsize{12}{13}\selectfont\bfseries] at ($(p2.south)+(0,0.55)$) {up to +73 pp};
+\node[anchor=south, align=center, text=badc] at ($(p2.south)+(0,0.18)$) {false positive rate at 95\% TPR};
+
+% ---------------- panel 3: fixes
+\node[panel, draw=fixc, fill=fixf, minimum width=4.25cm] (p3) at (9.24,4.35) {};
+\node[head, text=fixc] at ($(p3.north)+(0,-0.08)$) {Diagnosis and fixes};
+\node[anchor=north west, align=left] at ($(p3.north west)+(0.15,-0.46)$) {%
+  \textbf{Weights} (MobileNetV2/V3, EfficientNet):\\
+  per-channel weights\\[2pt]
+  \textbf{Activations} (MobileNetV4): label-free\\
+  rule keeps one stage in FP32,\\
+  or per-channel QAT\\[2pt]
+  + recalibrate the threshold on\\
+  \phantom{+} unlabeled field images};
+\node[anchor=south, align=center, text=okc, font=\fontsize{7}{8}\selectfont\bfseries] at ($(p3.south)+(0,0.12)$) {detection within 0.6 pp of FP32};
+
+% ---------------- arrows
+\draw[ar] ($(p1.east)+(0.04,0)$) -- node[above, text=grayc, font=\fontsize{5.5}{6}\selectfont]{PTQ} ($(p2.west)+(-0.04,0)$);
+\draw[ar] ($(p2.east)+(0.04,0)$) -- ($(p3.west)+(-0.04,0)$);
+
+% ---------------- bottom strip: device
+\node[draw=grayc, fill=grayf, rounded corners=3pt, line width=0.5pt, minimum width=13.49cm, minimum height=0.62cm, anchor=north west, align=center] at (0,1.0) {%
+  \textbf{Raspberry Pi 5}\quad protected MobileNetV4: \textbf{82\,ms} and \textbf{0.6\,J} per image\quad
+  {\color{grayc}(FP32: 216\,ms and 1.2\,J)}\quad$\Rightarrow$\quad 2.6$\times$ faster, half the energy};
+
+\end{tikzpicture}
+\end{document}

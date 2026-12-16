@@ -1,0 +1,45 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\signature{Luiz S. Oliveira\\
+Department of Informatics, Federal University of Paraná (UFPR)\\
+Curitiba, PR, Brazil\\
+luiz.oliveira@ufpr.br}
+
+\address{Department of Informatics\\Federal University of Paraná (UFPR)\\Curitiba, PR, Brazil}
+
+\begin{document}
+
+\begin{letter}{The Editors\\Computers and Electronics in Agriculture}
+
+\opening{Dear Editors,}
+
+We submit the manuscript ``Do quantized tree species classifiers still know what they do not know? Unknown-species detection with INT8 models on low-cost field devices'' by Luiz S. Oliveira, Paulo R. L. Almeida and Alceu S. Britto Jr. for consideration as an original research paper in \emph{Computers and Electronics in Agriculture}.
+
+Image-based identification of tree species is moving from the laboratory to the field, where it supports timber inspection, forest inventory and the control of illegal logging. A field tool must run on a smartphone or a single-board computer, and it must also reject trees of species absent from its training set instead of assigning them to a known species. Compressing the model to 8-bit integers (INT8) is the standard way to make it fit such devices, and the compressed model is usually accepted if its accuracy on known species is preserved. Our manuscript shows that this check is not enough. With the default INT8 quantization of PyTorch for ARM processors, every depthwise-separable network we tested accepted more unknown species, by up to 73 percentage points of the false positive rate at 95\% true positive rate, and by up to 12 points in networks whose accuracy changed by less than one point.
+
+The main contributions are the following.
+\begin{itemize}
+\item A controlled study of five compact networks and five post-hoc unknown-species detectors on four datasets, two of wood and two of bark photographed in the field, with ten random splits into known and unknown species and paired statistical tests.
+\item The identification of two distinct causes of the damage. In MobileNetV2, MobileNetV3 and EfficientNet-Lite0 it comes from per-tensor weight quantization and per-channel weights remove it. In MobileNetV4 it comes from the activations of a single stage, which per-channel weights do not fix.
+\item A label-free rule that selects the parts of the network to keep in floating point from the distortion of the features on unlabeled images. It found the critical stage of MobileNetV4 in 39 of 40 models and restored detection to within 0.6 points of full precision. Per-channel quantization-aware training reached similar detection with the model entirely in INT8.
+\item Evidence that the rejection threshold of the full-precision model must be recalibrated after quantization, and a simple procedure that does it with unlabeled field images.
+\item Measurements on a Raspberry Pi 5: the protected MobileNetV4 classifies an image in 82\,ms, 2.6 times faster than full precision, with half of its energy per image.
+\end{itemize}
+
+We are aware that the journal regards studies based only on existing datasets as preliminary. We believe this manuscript goes beyond that case. Its object is not a new classifier for a given dataset but a failure of the standard procedure used to deploy classifiers on field devices, which existing datasets reveal and which affects any species recognition tool that relies on quantized models. Two of the four datasets were photographed in the field with consumer devices, and the cost of every model was measured on the target hardware, including time, memory and energy. The manuscript ends with practical recommendations for practitioners who deploy open-set species classifiers on low-cost devices. The code, the species splits and all per-split results are publicly available, so that the study can be reproduced and extended to other crops and species.
+
+This manuscript has not been published and is not under consideration for publication elsewhere. All authors have approved the manuscript and agree with its submission. The authors declare no competing interests. The use of generative AI tools in the preparation of the work is described in the manuscript.
+
+We thank you for considering our manuscript and look forward to hearing from you.
+
+\closing{Sincerely,}
+
+\end{letter}
+
+\end{document}
